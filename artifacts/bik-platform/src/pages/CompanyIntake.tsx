@@ -175,7 +175,10 @@ const CompanyIntake: React.FC = () => {
                   className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none transition-colors bg-white text-text-dark"
                 >
                   <option value="">اختر الدولة…</option>
-                  {['مصر', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين', 'الأردن', 'المغرب', 'تونس', 'ليبيا', 'أخرى'].map(c => (
+                  {[
+                    'مصر', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين', 'الأردن',
+                    'العراق', 'سوريا', 'سلطنة عمان', 'المغرب', 'تونس', 'ليبيا', 'الجزائر', 'أخرى',
+                  ].map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>

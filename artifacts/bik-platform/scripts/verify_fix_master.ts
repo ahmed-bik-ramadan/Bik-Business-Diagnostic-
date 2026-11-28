@@ -58,7 +58,7 @@ check(digest({ DIAGNOSTIC_DIMENSIONS, POSITIVE_SIGNALS, NEGATIVE_SIGNALS, DATA_G
 // Missions 10 and 10B revise the following interfaces and storage calls.
 const revisedStructure = {
   // Mission 28 derives currency at intake and excludes it from the visitor question flow.
-  'src/pages/CompanyIntake.tsx': '643c87ce782dc90f382ee1ee8e59c66cc7941968e5754b500398a4660736b846',
+  'src/pages/CompanyIntake.tsx': '329ac59257aa068ee8eaa56e18dfc194f737f2296a5756485acd75764c60cc3f',
   'src/pages/Questionnaire.tsx': '5f9097a5951f88a8a2db049906adc4d3eabf05749465a64d33ef3b20eac195dd',
   'src/services/adaptiveDiagnosticEngine.ts': '0f0065f5c10c4eb20a771b7e4e9be1f16c2d66e391b34cb48ebef326daad4538',
   'src/services/dialect.ts': '7633c45b6d299fddac9f94267814b0d02d738d13d320a27a04319441314abd1d',
@@ -127,8 +127,17 @@ function collectArrays(node: ts.Node) {
 collectArrays(intake);
 const fushaIntake = intakeCopy('fusha');
 const optionGroups = Object.values(INTAKE_OPTION_GROUPS).map(keys => keys.map(fushaIntake.option));
-check(digest([...storedArrays, ...optionGroups.map(group => group.map(option => option.value))]) === baseline.intakeValueArrays,
-  'all mapped intake values and their ordering still match v11');
+const [intakeCountries, ...otherStoredArrays] = storedArrays;
+assert.deepEqual(intakeCountries, [
+  'مصر', 'السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين', 'الأردن',
+  'العراق', 'سوريا', 'سلطنة عمان', 'المغرب', 'تونس', 'ليبيا', 'الجزائر', 'أخرى',
+]);
+const addedCountries = new Set(['العراق', 'سوريا', 'سلطنة عمان', 'الجزائر']);
+check(digest([
+  intakeCountries.filter(country => !addedCountries.has(country)),
+  ...otherStoredArrays,
+  ...optionGroups.map(group => group.map(option => option.value)),
+]) === baseline.intakeValueArrays, 'the original mapped intake values and their ordering still match v11');
 check(optionGroups.filter(group => group.some(option => option.label !== option.value)).length === 4,
   'four intake label groups are separated from their stored values');
 assert.equal(fushaIntake.option('planning.model.none').value, 'لم أطبق أياً من الأعلى');
