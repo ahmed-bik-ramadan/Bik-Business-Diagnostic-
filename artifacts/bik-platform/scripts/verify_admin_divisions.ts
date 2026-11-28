@@ -3,6 +3,9 @@ import { buildWhatsAppExecutiveMessage } from '../src/config/appConfig';
 import adminDivisions from '../src/data/adminDivisions.json';
 import { submitLeadApi } from '../src/services/api';
 import { buildChatContext } from '../src/services/chatPolicy';
+import { dialectForCountry } from '../src/services/dialect';
+import { normalizePhoneNumber } from '../src/services/phoneNormalization';
+import { currencyForCountry } from '../src/services/valueModule/currency';
 import { buildWhatsAppDossierText } from '../src/services/dualLayerReport';
 import { valueIdentity } from '../src/services/valueModule/prefill';
 
@@ -14,7 +17,11 @@ const counts = {
   'قطر': 8,
   'البحرين': 4,
   'الأردن': 12,
+  'العراق': 19,
+  'سوريا': 14,
+  'سلطنة عمان': 11,
   'المغرب': 12,
+  'الجزائر': 69,
 };
 const countries = Object.keys(counts) as (keyof typeof counts)[];
 assert.deepEqual(Object.keys(adminDivisions).sort(), [...countries].sort());
@@ -41,4 +48,23 @@ const lead = await submitLeadApi({ name: '', companyName: '', whatsapp: '', priv
 assert.equal(lead.persisted, false);
 assert.equal(lead.storageMode, 'session_only');
 
-console.log('ADMIN DIVISIONS: PASS (8 exact country keys, counts, unique and nonempty entries, compatible city consumers)');
+const newCountryDialects = {
+  'العراق': 'fusha',
+  'سوريا': 'fusha',
+  'سلطنة عمان': 'gulf',
+  'الجزائر': 'fusha',
+} as const;
+for (const country of Object.keys(newCountryDialects) as (keyof typeof newCountryDialects)[]) {
+  assert.equal(dialectForCountry(country), newCountryDialects[country], country);
+  assert.equal(currencyForCountry(country), 'USD', country);
+  const city = adminDivisions[country].items[0];
+  const expectedLocation = country + ' / ' + city;
+  assert.ok(buildWhatsAppExecutiveMessage({ country, city }).includes(expectedLocation));
+  assert.ok(buildWhatsAppDossierText({
+    country, city, overallScore: null, blindSpots: [], qaRecord: [], priorities: [],
+  }).includes(expectedLocation));
+}
+assert.equal(normalizePhoneNumber('+00', '+963 944 123 456'), '+963944123456',
+  'the existing international-number field accepts Syria');
+
+console.log('ADMIN DIVISIONS: PASS (12 country keys and counts, nonempty unique options, dialects, USD and handoff)');

@@ -338,8 +338,17 @@ export async function checkAdminDivisions(page: Page, origin: string) {
     assert.equal(await options.first().textContent(), 'اختر…');
     assert.deepEqual(await options.evaluateAll(elements => elements.map(element => (element as HTMLOptionElement).value)),
       ['', ...division.items], name + ': option count, order and values');
-    assert.deepEqual((await options.allTextContents()).slice(1), division.items, name + ': exact labels');
+    const visibleOptions = (await options.allTextContents()).slice(1);
+    assert.deepEqual(visibleOptions, division.items, name + ': exact labels');
     await city.selectOption(division.items[0]);
+    if (name === 'العراق') assert.equal(visibleOptions.length, 19);
+    if (name === 'الجزائر') {
+      assert.equal(visibleOptions.length, 69);
+      await city.press('End');
+      assert.equal(await city.inputValue(), division.items.at(-1), 'The final wilaya is reachable with the keyboard');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        'The native select fits the viewport');
+    }
   }
 
   for (const name of ['أخرى', 'تونس', 'ليبيا', '']) {
@@ -363,7 +372,7 @@ export async function checkAdminDivisions(page: Page, origin: string) {
   }
   await country.selectOption('مصر');
   assert.equal(await city.inputValue(), '', 'An explicit country change also clears a legacy value');
-  return '8 lists in order, 4 free-text cases, clearing and both legacy location cases';
+  return '12 lists in order, Iraq=19, Algeria=69 through the last option, Tunisia free text, clearing and legacy restore';
 }
 
 export async function checkStorage(page: Page, company: string) {
