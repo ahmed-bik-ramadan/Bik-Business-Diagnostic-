@@ -9,7 +9,7 @@ import { DEEP_TIER_QUESTIONS } from '../data/sectorFinancialTaxonomy';
 import { deltaQuestions } from '../data/deltaQuestions';
 import { toastMessages } from '../data/toastMessages';
 import { dialectForCountry, questionnaireCopy, DIALECT_NAMES } from '../services/dialect';
-import { localizeQuestion } from '../copy/dialectQuestions';
+import { loadSaudiSectorQuestions, localizeQuestion } from '../copy/dialectQuestions';
 import { saveProgress, trackEvent } from '../services/supabase';
 import { getNextAdaptiveQuestion } from '../services/adaptiveDiagnosticEngine';
 import { normalizeMultiChoice, validateQuestionAnswer } from '../services/questionAnswerValidation';
@@ -41,6 +41,9 @@ const Questionnaire: React.FC = () => {
 
   const [toast, setToast] = useState<{ text: string, id: number } | null>(null);
   const dialect = dialectForCountry(intakeAnswers.country);
+  const [sectorCopyLoad, setSectorCopyLoad] = useState<
+    { items: Awaited<ReturnType<typeof loadSaudiSectorQuestions>> } | { error: unknown }
+  >();
   const copy = questionnaireCopy(dialect);
   const [currentValue, setCurrentValue] = useState<any>(null);
   const [answeredCount, setAnsweredCount] = useState<number>(0);
@@ -52,6 +55,16 @@ const Questionnaire: React.FC = () => {
   // True once the client has answered something in THIS visit. A complete session found on arrival
   // (he came back from a later page) is reopened for editing instead of being pushed forward again.
   const answeredThisVisitRef = useRef(false);
+
+  useEffect(() => {
+    if (dialect !== 'saudi') return;
+    let active = true;
+    loadSaudiSectorQuestions().then(
+      items => { if (active) setSectorCopyLoad({ items }); },
+      error => { if (active) setSectorCopyLoad({ error }); },
+    );
+    return () => { active = false; };
+  }, [dialect]);
 
   // Combine answers
   const combinedAnswers = React.useMemo(() => {
@@ -102,12 +115,14 @@ const Questionnaire: React.FC = () => {
   }, [combinedAnswers, sectorL1, sectorL2, diagnosticDepth, sessionId, navigate, markUnansweredQuestions, undoLastAnswer]);
 
   const question = adaptiveStep?.question;
+  const sectorCopy = sectorCopyLoad && 'items' in sectorCopyLoad ? sectorCopyLoad.items : undefined;
+  const waitingForSectorCopy = dialect === 'saudi' && question && !question.id.startsWith('u') && !sectorCopy;
   const diagnosticMessage = adaptiveStep?.diagnosticMessage;
   const progressPct = adaptiveStep?.progress?.overallCoverage || Math.min(100, Math.round((answeredCount / visibleUniversalCount) * 100));
 
   // Canonical session ledger: record question when it becomes active/shown
   useEffect(() => {
-    if (question && question.id && question.id !== lastRecordedQuestionIdRef.current) {
+    if (!waitingForSectorCopy && question && question.id && question.id !== lastRecordedQuestionIdRef.current) {
       lastRecordedQuestionIdRef.current = question.id;
       recordQuestionShown({
         id: question.id,
@@ -117,7 +132,7 @@ const Questionnaire: React.FC = () => {
       });
       trackEvent(sessionId, 'question_shown', { position: answeredCount + 1, depth: diagnosticDepth }).catch(() => undefined);
     }
-  }, [question, recordQuestionShown]);
+  }, [question, waitingForSectorCopy, recordQuestionShown]);
 
   // Restore answers from sessionStorage on mount as a recovery safety net
   useEffect(() => {
@@ -334,7 +349,11 @@ const Questionnaire: React.FC = () => {
   };
 
   if (!question) return null;
-  const displayQuestion = localizeQuestion(question, dialect);
+  if (waitingForSectorCopy) {
+    if (sectorCopyLoad && 'error' in sectorCopyLoad) throw sectorCopyLoad.error;
+    return <main className="grid min-h-[100dvh] place-items-center bg-[#F4F1E9] text-[#0F172A]" dir="rtl" lang="ar"><p role="status">جارٍ تحميل صفحة BIK…</p></main>;
+  }
+  const displayQuestion = localizeQuestion(question, dialect, sectorCopy);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-24 rtl font-arabic relative overflow-hidden">
