@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import type { Locator, Page } from 'playwright-core';
 import { universalQuestions } from '../../src/data/universalQuestions';
-import { localizeQuestion } from '../../src/copy/dialectQuestions';
+import { loadSaudiSectorQuestions, localizeQuestion } from '../../src/copy/dialectQuestions';
 import { intakeCopy } from '../../src/copy/intakeCopy';
 import { dialectForCountry } from '../../src/services/dialect';
 import { currencyForCountry, type ValueCurrency } from '../../src/services/valueModule/currency';
 import { getSectorQuestions } from '../../src/data/sectorRegistry';
 import adminDivisions from '../../src/data/adminDivisions.json';
+import saudiSectors from '../../src/copy/saudi_sectors.json';
 import type { QuestionDefinition } from '../../src/types/adaptiveDiagnostic';
 import { normalizedOmanPhone, omanPhone, visitorName, type Answer, type JourneyFixture } from './fixtures';
 
@@ -110,12 +111,14 @@ async function answerQuestion(card: Locator, question: QuestionDefinition, answe
   await button(card, 'متابعة').click();
 }
 
-async function answerQuestionnaire(page: Page, fixture: JourneyFixture) {
+async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?: string) {
   const dialect = dialectForCountry(fixture.country);
-  const catalog = [
-    ...universalQuestions.map(question => localizeQuestion({ ...question, label: question.label ?? question.question }, dialect)),
+  const sectorOverlay = dialect === 'saudi' ? await loadSaudiSectorQuestions() : undefined;
+  const originals = [
+    ...universalQuestions.map(question => ({ ...question, label: question.label ?? question.question })),
     ...getSectorQuestions(fixture.sector, fixture.subsector),
   ];
+  const catalog = originals.map(question => localizeQuestion(question, dialect, sectorOverlay));
   const normalize = (title: string) => title.trim().replace(/\s+/gu, ' ');
   const answered = new Set<string>();
   const card = page.locator(questionCard);
@@ -124,6 +127,7 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture) {
     const matches = catalog.filter(question => normalize(question.question ?? '') === heading);
     assert.equal(matches.length, 1, `Expected one question for: ${heading}`);
     const question = matches[0];
+    if (question.id === stopAt) return answered.size;
     assert.notEqual(question.id, 'u35', 'Automatic currency is excluded from the questionnaire');
     assert.ok(!answered.has(question.id), `Question ${question.id} repeated`);
     assert.ok(Object.hasOwn(fixture.answers, question.id), `Missing scripted answer for ${question.id}`);
@@ -136,6 +140,7 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture) {
       return Boolean(title && title !== previous);
     }, { selector: questionCard, previous: heading });
   }
+  assert.equal(stopAt, undefined, `Reached review without showing ${stopAt}`);
   await page.waitForURL('**/review/1');
   const { questionHistory: history, universalAnswers, intakeAnswers } = await page.evaluate(key => {
     const saved = sessionStorage.getItem(key);
@@ -148,17 +153,20 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture) {
   }, storeKey);
   assert.equal(universalAnswers.u35, currencyForCountry(fixture.country));
   assert.equal(intakeAnswers.city, fixture.city, 'The chosen location is stored verbatim under city');
-  const opener = history.find(entry => entry.questionId === 'u01');
-  const canonical = universalQuestions.find(question => question.id === 'u01');
-  assert.ok(opener && canonical);
-  assert.equal(opener.questionText, canonical.question, 'The saved question uses the original wording');
-  assert.equal(opener.answerText, canonical.options?.find(option => option.value === opener.answerValue)?.label,
-    'The saved answer label uses the original wording');
   assert.ok(answered.size >= 28, 'The quick diagnostic completed with its full required minimum');
   assert.deepEqual(history.filter(entry => entry.status !== 'answered'), []);
   assert.deepEqual(history.map(entry => entry.questionId).sort(), [...answered].sort());
   for (const entry of history) {
     assert.deepEqual(entry.answerValue, fixture.answers[entry.questionId], entry.questionId);
+    const canonical = originals.find(question => question.id === entry.questionId);
+    assert.ok(canonical);
+    assert.equal(entry.questionText, canonical.question, `${entry.questionId}: saved question uses the original wording`);
+    const option = canonical.options?.find(option => option.value === entry.answerValue);
+    if (option) assert.equal(entry.answerText, option.label, `${entry.questionId}: saved answer uses the original label`);
+    if (Array.isArray(entry.answerValue)) {
+      const labels = entry.answerValue.map(value => canonical.options?.find(option => option.value === value)?.label);
+      assert.equal(entry.answerText, labels.join('، '), `${entry.questionId}: saved answers use the original labels`);
+    }
   }
   return answered.size;
 }
@@ -320,6 +328,53 @@ export async function completeDialectPreview(page: Page, origin: string, fixture
   await page.getByTestId('locked-preview').waitFor();
   await checkStorage(page, fixture.company);
   return `country=${fixture.country} answers=${answers} preview=/lead-gate`;
+}
+
+export async function checkSectorDialect(page: Page, origin: string, fixture: JourneyFixture) {
+  const original = getSectorQuestions(fixture.sector, fixture.subsector).find(question => question.id === 'h01');
+  assert.ok(original);
+  const isSaudi = fixture.dialect === 'saudi';
+  const sectorChunk = /\/assets\/saudi_sectors-[^/]+\.js$/u;
+  let requests = 0;
+  page.on('request', request => {
+    if (sectorChunk.test(new URL(request.url()).pathname)) requests++;
+  });
+  let releaseChunk!: () => void;
+  const holdChunk = new Promise<void>(resolve => { releaseChunk = resolve; });
+  if (isSaudi) {
+    await page.route(sectorChunk, async route => {
+      await holdChunk;
+      await route.continue();
+    });
+  }
+
+  try {
+    await Promise.all([
+      startIntake(page, origin, fixture),
+      isSaudi ? page.waitForRequest(sectorChunk) : undefined,
+    ]);
+    const reachH01 = answerQuestionnaire(page, fixture, 'h01');
+    if (isSaudi) {
+      // Universal questions must work without the chunk. The first sector question must wait for it.
+      await Promise.all([reachH01, (async () => {
+        await page.getByText('جارٍ تحميل صفحة BIK…', { exact: true }).waitFor({ timeout: 30000 });
+        assert.equal(await page.getByRole('heading', { name: original.question, exact: true }).isVisible(), false);
+        releaseChunk();
+      })()]);
+    } else {
+      await reachH01;
+    }
+
+    const card = page.locator(questionCard);
+    const expected = isSaudi ? saudiSectors.items.h01.question : original.question;
+    assert.equal(await card.getByRole('heading', { level: 2 }).textContent(), expected);
+    assert.equal(await card.getByText('%', { exact: true }).count(), 1, 'The slider keeps its original unit');
+    await page.waitForLoadState('networkidle');
+    assert.equal(requests, isSaudi ? 1 : 0);
+    return `country=${fixture.country} h01=visible sectorChunkRequests=${requests}`;
+  } finally {
+    releaseChunk();
+  }
 }
 
 export async function checkAdminDivisions(page: Page, origin: string) {

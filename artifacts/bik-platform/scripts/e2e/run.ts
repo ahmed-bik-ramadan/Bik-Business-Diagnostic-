@@ -6,7 +6,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 import { preview } from 'vite';
 import { checkConsultantPathways, checkDirectRoutes, checkFaq, checkOffers, checkPayments, checkReportPathways } from './checks';
 import { strong, weak, type JourneyFixture } from './fixtures';
-import { checkAdminDivisions, checkStorage, completeDialectPreview, completeJourney, startIntake } from './journey';
+import { checkAdminDivisions, checkSectorDialect, checkStorage, completeDialectPreview, completeJourney, startIntake } from './journey';
 import { universalQuestions } from '../../src/data/universalQuestions';
 import saudiBatch from '../../src/copy/saudi_universal_batch1.json';
 
@@ -98,6 +98,16 @@ const originalOpening = universalQuestions.find(question => question.id === 'u01
 const egyptIntake = { ...strong, country: weak.country, city: weak.city, dialect: weak.dialect };
 for (const [size, viewport] of [['mobile', mobile], ['desktop', desktop]] as const) {
   tests.push(
+    {
+      name: 'sector-dialect-saudi-' + size,
+      viewport,
+      run: (page, origin) => checkSectorDialect(page, origin, strong),
+    },
+    {
+      name: 'sector-dialect-egypt-' + size,
+      viewport,
+      run: (page, origin) => checkSectorDialect(page, origin, egyptIntake),
+    },
     {
       name: 'dialect-saudi-' + size,
       viewport,
