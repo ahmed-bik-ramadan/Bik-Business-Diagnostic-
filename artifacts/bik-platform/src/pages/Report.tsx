@@ -103,48 +103,49 @@ export default function Report() {
   }, [axisDetails, dialect, gate.open, report]);
 
   if (!gate.open) {
-    return <main className="min-h-[100dvh] grid place-items-center bg-[#F4F1E9]" dir="rtl"><p role="status">يجري التحقق من بوابة التقرير…</p></main>;
+    return <main className="min-h-[100dvh] grid place-items-center bg-[var(--bg)]" dir="rtl"><p role="status">يجري التحقق من بوابة التقرير…</p></main>;
   }
 
-  if (!report?.dual_layer) return <main className="min-h-[100dvh] grid place-items-center bg-[#F4F1E9]" dir="rtl"><p role="status">تجري استعادة التقرير…</p></main>;
+  if (!report?.dual_layer) return <main className="min-h-[100dvh] grid place-items-center bg-[var(--bg)]" dir="rtl"><p role="status">تجري استعادة التقرير…</p></main>;
 
-  return <main className="min-h-[100dvh] bg-[#F4F1E9] text-[#0F172A] pb-16" dir="rtl" lang="ar">
-    <header className="border-b border-[#0F172A]/10 bg-[#FBFAF6]">
+  return <main className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] pb-16" dir="rtl" lang="ar">
+    <header className="border-b border-[var(--border-input)] bg-[var(--raised)]">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-5">
-        <Link to="/" className="font-display text-xl font-bold">BIK <span className="text-[#C9A961]">/</span> التقرير</Link>
-        <Link to="/consultant" className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#26354E]" data-testid="header-consultant-link"><UserRound size={16} /> تعرّف على المستشار</Link>
+        <Link to="/" className="font-display text-xl font-bold">BIK <span className="text-[var(--link)]">/</span> التقرير</Link>
+        <Link to="/consultant" className="inline-flex items-center gap-2 rounded-lg bg-[var(--cta)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--cta-hover)]" data-testid="header-consultant-link"><UserRound size={16} /> تعرّف على المستشار</Link>
       </div>
     </header>
-    <div className="page-enter mx-auto max-w-5xl space-y-5 px-4 py-8 md:px-8 md:py-12">
+    <div className="page-enter r1-report space-y-5 py-8 md:px-8 md:py-12">
       <div>
-        <p className="text-xs font-bold tracking-[.16em] text-[#8B7135]">تم فتح التقرير بعد إقرارك بكل الأجزاء</p>
+        <p className="text-xs font-bold text-[var(--text-2)]">تم فتح التقرير بعد إقرارك بكل الأجزاء</p>
         <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{companyName?.trim() ? `تشخيص ${companyName.trim()}` : 'تشخيص شركتك'}: أين تختنق أرباحك، ولماذا، وماذا يكلّفك تجاهل ذلك</h1>
       </div>
-      {!!report.dual_layer.clientReport.review?.length && <section className="rounded-[1.7rem] border border-[#C9A961]/30 bg-[#FBFAF6] p-6 md:p-8" data-testid="review-report-section">
+      {!!report.dual_layer.clientReport.review?.length && <section className="rounded-[12px] border border-[var(--border-input)] bg-[var(--raised)] p-6 md:p-8" data-testid="review-report-section">
         <h2 className="font-display text-2xl font-bold">{reviewCopy(dialect).sectionTitle}</h2>
         {report.dual_layer.clientReport.review.map(section => <div key={section.page} className="mt-5">
           <h3 className="font-bold">{section.label}</h3>
           <p className="mt-2 whitespace-pre-wrap break-words leading-8">{section.text}</p>
         </div>)}
       </section>}
-      {startMode === 'crisis' && firstCriticalAxis && <p className="rounded-2xl border border-[#C9A961]/40 bg-[#FBFAF6] px-5 py-4 font-bold leading-7" data-testid="crisis-lead">{formatPlatformCopy('result.crisisLead', { axis: firstCriticalAxis })}</p>}
-      <ReportPreview clientReport={report.dual_layer.clientReport} />
-      <ReportDetails clientReport={report.dual_layer.clientReport} report={report} axisScores={axisScores} axisDetails={axisDetails} />
+      {startMode === 'crisis' && firstCriticalAxis && <p className="rounded-[12px] border border-[var(--border-input)] bg-[var(--raised)] px-5 py-4 font-bold leading-7" data-testid="crisis-lead">{formatPlatformCopy('result.crisisLead', { axis: firstCriticalAxis })}</p>}
+      <ReportPreview clientReport={report.dual_layer.clientReport}>
+        <ReportDetails clientReport={report.dual_layer.clientReport} report={report} axisScores={axisScores} axisDetails={axisDetails} />
+      </ReportPreview>
       <PathwayCards pathways={pathways} />
       <div className="text-center">
-        <Link to="/consultant" className="inline-flex items-center gap-2 text-sm font-bold text-[#526B7B] hover:text-[#0F172A]" data-testid="before-offers-consultant-link">قبل أن تختار عرضاً: من الذي سيقوده؟ تعرّف على أ/ أحمد <ArrowLeft size={15} /></Link>
+        <Link to="/consultant" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-2)] hover:text-[var(--text)]" data-testid="before-offers-consultant-link">قبل أن تختار عرضاً: من الذي سيقوده؟ تعرّف على أ/ أحمد <ArrowLeft size={15} /></Link>
       </div>
       <OfferCards recommended={{ key: recommendation.key, reason: recommendation.reason }} outcomes={outcomes} monthlyWaste={monthlyWaste} />
       <CostOfProblem />
-      <section className="rounded-[1.7rem] bg-[#0F172A] p-6 text-[#FBFAF6] md:flex md:items-center md:justify-between md:gap-8 md:p-8" data-testid="consultant-cta">
+      <section className="rounded-[12px] bg-[var(--sunk)] p-6 text-[var(--text)] md:flex md:items-center md:justify-between md:gap-8 md:p-8" data-testid="consultant-cta">
         <div>
-          <p className="text-xs font-bold text-[#DCC78D]">قبل أن تقرر</p>
+          <p className="text-xs font-bold text-[var(--text-2)]">قبل أن تقرر</p>
           <h2 className="mt-1 font-display text-2xl font-bold">تعرّف على أ/ أحمد رمضان</h2>
-          <p className="mt-2 text-sm leading-7 text-white/75">خبرته، مجالات عمله، وكيف يعمل مع أصحاب الأعمال.</p>
+          <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">خبرته، مجالات عمله، وكيف يعمل مع أصحاب الأعمال.</p>
         </div>
-        <Link to="/consultant" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A961] px-6 py-4 font-bold text-[#0F172A] hover:bg-[#DCC78D] md:mt-0 md:w-auto md:shrink-0"><UserRound size={18} /> تعرّف على المستشار</Link>
+        <Link to="/consultant" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--deco)] px-6 py-4 font-bold text-[var(--text)] hover:bg-[var(--deco)] md:mt-0 md:w-auto md:shrink-0"><UserRound size={18} /> تعرّف على المستشار</Link>
       </section>
-      <p className="text-center text-xs leading-7 text-[#68717A]">التقرير قراءة أولية مبنية على إفصاحات الجلسة. لا يحل محل تدقيق الحسابات أو التحقق الميداني، ولا يضمن نتيجة مستقبلية.</p>
+      <p className="text-center text-xs leading-7 text-[var(--text-2)]">التقرير قراءة أولية مبنية على إفصاحات الجلسة. لا يحل محل تدقيق الحسابات أو التحقق الميداني، ولا يضمن نتيجة مستقبلية.</p>
       <Faq group="report" />
     </div>
   </main>;
