@@ -109,3 +109,6 @@
 .r1-axis-board li { border: 0; }
 .r1-axis-placeholder { min-block-size: 244px; }
 .r1-footer { content-visibility: auto; contain-intrinsic-block-size: 80px; }
+
+/* Pending parts remain readable as status text even while their actions are disabled. */
+.r1-transfer-step:disabled { opacity: 1; background: var(--sunk); border-color: var(--border); }

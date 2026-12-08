@@ -351,7 +351,7 @@ export default function ReportTransfer() {
                     type="button"
                     disabled={!available}
                     onClick={() => { setSelectedIndex(index); setNotice(''); setError(''); }}
-                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs ${selectedIndex === index ? 'border-[var(--border-input)] bg-[var(--sunk)]' : 'border-[var(--border-input)] bg-white'} disabled:cursor-not-allowed disabled:opacity-50`}
+                    className={`r1-transfer-step flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm ${selectedIndex === index ? 'border-[var(--border-input)] bg-[var(--sunk)]' : 'border-[var(--border-input)] bg-white'} disabled:cursor-not-allowed disabled:opacity-50`}
                     data-testid={`part-status-${index + 1}`}
                     aria-current={selectedIndex === index ? 'step' : undefined}
                   >

@@ -35,7 +35,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
       return (
         <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 rtl font-arabic">
           <div className="bg-white rounded-[12px] border border-[var(--border-input)] p-8 max-w-md w-full text-center">
-            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full border border-amber-700/20 bg-amber-50 text-lg font-bold text-amber-800">!</div>
+            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-lg bg-[var(--st-critical-bg)] text-lg font-bold text-[var(--text)]">!</div>
             <h1 className="text-2xl font-bold text-slate-900 mb-3">حدث خطأ غير متوقع</h1>
             <p className="text-slate-600 mb-6 text-sm leading-relaxed">
               واجه التطبيق مشكلة تقنية غير متوقعة أثناء عرض هذه الصفحة. الرجاء المحاولة مجدداً.
@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             )}
             <button
               onClick={() => window.location.reload()}
-              className="w-full bg-[var(--sunk)] hover:bg-[var(--cta-hover)] text-white font-bold py-3 px-6 rounded-lg transition-colors"
+              className="r1-button r1-button--primary w-full"
             >
               إعادة محاولة التشغيل
             </button>
