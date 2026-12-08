@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { ProgressRing } from '../components/design/ScoreRing';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Zap, Coins, ArrowRight, Check } from 'lucide-react';
@@ -24,20 +25,17 @@ const DiagnosticDepth: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-cream-bg flex flex-col p-4 md:p-8 rtl font-arabic pb-20">
+    <main className="r1-work min-h-screen py-8">
       
       {/* Progress Indicator */}
       <div className="max-w-4xl mx-auto w-full mb-8">
         <div className="flex justify-between items-center mb-2">
           <span className="text-sm font-medium text-[#64748B]">الخطوة التمهيدية</span>
-          <span className="text-sm font-bold text-text-dark">30%</span>
-        </div>
-        <div className="w-full bg-[#E2E8F0] h-2 rounded-full overflow-hidden flex flex-row-reverse">
-          <div className="bg-luxury-accent h-full transition-all duration-500 ease-out w-[30%]"></div>
+          <ProgressRing value={30} label="الخطوة التمهيدية" />
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col justify-center">
+      <div className="max-w-4xl mx-auto w-full">
         
         {/* Back navigation */}
         <button 
@@ -61,9 +59,7 @@ const DiagnosticDepth: React.FC = () => {
           
           {/* CARD 1 — Quick Diagnostic */}
           <motion.div
-            whileHover={{ y: -4 }}
-            className={`bg-white rounded-2xl p-6 md:p-8 border-2 cursor-pointer flex flex-col justify-between transition-all duration-300 shadow-sm relative overflow-hidden
-              ${diagnosticDepth === 'quick' ? 'border-luxury-accent ring-1 ring-luxury-accent' : 'border-slate-200 hover:border-slate-300'}`}
+            className={`r1-depth-card ${diagnosticDepth === 'quick' ? 'r1-depth-card--selected' : ''}`}
             onClick={() => handleSelectDepth('quick')}
           >
             <div>
@@ -104,7 +100,7 @@ const DiagnosticDepth: React.FC = () => {
                 e.stopPropagation();
                 handleSelectDepth('quick');
               }}
-              className="w-full py-3.5 px-4 rounded-xl font-bold text-center transition-colors text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer"
+              className="r1-button r1-button--primary w-full"
             >
               ابدأ التشخيص السريع
             </button>
@@ -112,9 +108,7 @@ const DiagnosticDepth: React.FC = () => {
 
           {/* CARD 2 — Deep Financial Diagnostic */}
           <motion.div
-            whileHover={{ y: -4 }}
-            className={`bg-white rounded-2xl p-6 md:p-8 border-2 cursor-pointer flex flex-col justify-between transition-all duration-300 shadow-md relative overflow-hidden
-              ${diagnosticDepth === 'deep' ? 'border-luxury-accent ring-1 ring-luxury-accent' : 'border-[#E2E8F0] hover:border-luxury-accent/50'}`}
+            className={`r1-depth-card ${diagnosticDepth === 'deep' ? 'r1-depth-card--selected' : ''}`}
             onClick={() => handleSelectDepth('deep')}
           >
             <div>
@@ -157,7 +151,7 @@ const DiagnosticDepth: React.FC = () => {
                 e.stopPropagation();
                 handleSelectDepth('deep');
               }}
-              className="w-full py-3.5 px-4 rounded-xl font-bold text-center transition-colors text-sm bg-luxury-accent hover:bg-luxury-accent-hover text-white shadow-sm cursor-pointer"
+              className="r1-button r1-button--primary w-full"
             >
               ابدأ التشخيص المالي العميق
             </button>
@@ -166,7 +160,7 @@ const DiagnosticDepth: React.FC = () => {
         </div>
 
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { WaveSlider } from '../components/design/WaveSlider';
+import { ProgressRing } from '../components/design/ScoreRing';
+import { ChoiceRow } from '../components/design/ChoiceRow';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
 import { universalQuestions } from '../data/universalQuestions';
@@ -23,6 +26,7 @@ const visibleUniversalCount = universalQuestions.filter(question => question.id 
 
 const Questionnaire: React.FC = () => {
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
   const { 
     sessionId, 
     sectorL1, 
@@ -356,7 +360,7 @@ const Questionnaire: React.FC = () => {
   const displayQuestion = localizeQuestion(question, dialect, sectorCopy);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-24 rtl font-arabic relative overflow-hidden">
+    <main className="min-h-screen bg-cream-bg pb-16 relative">
       
       {/* Toast Notification */}
       <AnimatePresence>
@@ -369,32 +373,25 @@ const Questionnaire: React.FC = () => {
             className="fixed top-0 left-0 right-0 z-[9999] p-4 flex justify-center pointer-events-none"
           >
             <div className="bg-white text-text-dark text-sm md:text-base px-6 py-4 rounded-xl shadow-lg max-w-2xl w-full text-center font-medium border-b-4 border-luxury-accent">
-              {toast.text}
+              <span role="status">{toast.text}</span>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Top Bar / Progress */}
-      <div className="questionnaire-topbar bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 p-4">
-        <div className="max-w-3xl mx-auto w-full">
-          <div className="flex justify-between items-center mb-2">
+      <div className="questionnaire-topbar bg-[var(--raised)] sticky top-0 z-40 py-3">
+        <div className="r1-work">
+          <div className="flex flex-wrap justify-between items-center gap-2">
             <span className="text-sm font-semibold text-[#64748B]">{copy.stageLabel} <span className="text-luxury-accent">01</span></span>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 text-xs text-slate-500" title={copy.chipHint}>
                 <span>{copy.chipLabel}</span>
                 <span className="rounded-md bg-[#F6F0DF] px-2 py-0.5 font-bold text-[#8B7135]" data-testid="questionnaire-dialect">{DIALECT_NAMES[dialect]}</span>
               </div>
-              <span className="text-sm font-bold text-luxury-accent">{progressPct}% {copy.completedSuffix}</span>
+              <ProgressRing value={progressPct} label={`التقدم ${progressPct}% ${copy.completedSuffix}`} />
             </div>
           </div>
-          <div className="w-full bg-[#E2E8F0] h-2.5 rounded-full overflow-hidden flex flex-row-reverse" aria-label={`التقدم ${progressPct}%`} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
-            <div 
-              className="questionnaire-progress-fill bg-luxury-accent h-full rounded-full"
-              style={{ width: `${progressPct}%` }}
-            ></div>
-          </div>
-          
           <div className="flex flex-wrap justify-between items-center gap-2 mt-4">
             <div className="bg-slate-100 px-3 py-1.5 rounded-lg text-sm text-slate-600 font-medium">
               البُعد: <span className="text-slate-900">{question.dimension}</span>
@@ -417,8 +414,8 @@ const Questionnaire: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-3xl mx-auto w-full p-4 mt-8 flex flex-col items-center">
-        <div className="w-full max-w-[600px] flex items-center justify-between mb-4 px-1 text-xs text-slate-500">
+      <div className="r1-work mt-6 flex flex-col items-center">
+        <div className="w-full max-w-[var(--layout-question)] flex items-center justify-between mb-4 px-1 text-xs text-slate-500">
           <button type="button" onClick={goPrevious} disabled={isAdvancing} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50" data-testid="previous-question"><ArrowRight size={14} /> {copy.previous}</button>
           <span>{answeredCount + 1} {copy.questionOf}</span>
         </div>
@@ -426,43 +423,28 @@ const Questionnaire: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={question.id}
-            initial={{ opacity: 0, x: transitionDirection * -42, scale: 0.985 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: transitionDirection * 42, scale: 0.985 }}
-            transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
-            className="questionnaire-card w-full max-w-[600px] bg-white rounded-3xl shadow-[0_18px_55px_rgba(15,38,61,0.08)] border border-slate-200/80 p-6 md:p-8"
+            initial={reducedMotion ? false : { opacity: 0, x: transitionDirection * -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: transitionDirection * 12 }}
+            transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.2, 0, 0, 1] }}
+            className="questionnaire-card w-full max-w-[var(--layout-question)] bg-[var(--raised)] rounded-[12px] p-4 md:p-8"
           >
             <span className="block text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">
               السؤال {answeredCount + 1}
             </span>
-            <h2 className="text-xl md:text-2xl font-bold text-text-dark mb-8 leading-relaxed tracking-[-0.01em]">
+            <h1 id="current-question" className="mb-6 text-[22px] leading-snug font-bold md:text-[26px]">
               {displayQuestion.question}
-            </h2>
+            </h1>
 
-            <div className="h-px bg-slate-100 mb-6" />
 
             <div className="space-y-4">
               
               {/* SINGLE CHOICE */}
               {question.type === 'single_choice' && displayQuestion.options?.map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => handleSingleSelect(opt.value)}
-                  disabled={isAdvancing}
-                  className={`w-full text-right p-4 rounded-xl border-2 transition-colors flex justify-between items-center
-                    ${currentValue === opt.value 
-                      ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent' 
-                      : 'border-slate-200 text-slate-700 hover:border-luxury-accent/30'
-                    }
-                  `}
-                >
-                  <span className="font-medium text-lg">{opt.label}</span>
-                  {currentValue === opt.value && (
-                    <div className="w-5 h-5 rounded-full bg-luxury-accent flex items-center justify-center text-white">
-                      ✓
-                    </div>
-                  )}
-                </button>
+                <ChoiceRow key={opt.value} selected={currentValue === opt.value}
+                  onClick={() => handleSingleSelect(opt.value)} disabled={isAdvancing} className="w-full min-h-12 py-3">
+                  {opt.label}
+                </ChoiceRow>
               ))}
 
               {/* MULTI CHOICE */}
@@ -472,18 +454,10 @@ const Questionnaire: React.FC = () => {
                     {displayQuestion.options?.map((opt) => {
                       const isSelected = Array.isArray(currentValue) && currentValue.includes(opt.value);
                       return (
-                        <button
-                          key={opt.value}
-                          onClick={() => toggleMultiSelect(opt.value)}
-                          disabled={isAdvancing}
-                          className={`w-full text-right p-4 rounded-xl border-2 transition-colors flex items-center gap-3
-                            ${isSelected ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent' : 'border-slate-200 text-slate-700 hover:border-luxury-accent/30'}`}
-                        >
-                          <div className={`w-5 h-5 rounded flex items-center justify-center border-2 ${isSelected ? 'border-luxury-accent bg-luxury-accent text-white' : 'border-slate-300'}`}>
-                            {isSelected && '✓'}
-                          </div>
-                          <span className="font-medium text-lg">{opt.label}</span>
-                        </button>
+                        <ChoiceRow key={opt.value} selected={isSelected}
+                          onClick={() => toggleMultiSelect(opt.value)} disabled={isAdvancing} className="w-full min-h-12 py-3">
+                          {opt.label}
+                        </ChoiceRow>
                       );
                     })}
                   </div>
@@ -505,22 +479,9 @@ const Questionnaire: React.FC = () => {
               {/* SLIDER */}
               {question.type === 'slider' && (
                 <div className="py-6">
-                  <div className="text-center mb-8">
-                    <span className="text-4xl font-bold text-luxury-accent">
-                      {currentValue !== null ? currentValue : (question.min || 0)}
-                    </span>
-                    {displayQuestion.unit && <span className="text-slate-500 mr-2 text-lg">{displayQuestion.unit}</span>}
-                  </div>
-                  <input
-                    type="range"
-                    min={question.min}
-                    max={question.max}
-                    step={question.step}
-                    value={currentValue !== null ? currentValue : (question.min || 0)}
-                    onChange={(e) => setCurrentValue(parseInt(e.target.value))}
-                    className="w-full accent-luxury-accent h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
-                    dir="rtl"
-                  />
+                  <WaveSlider labelledBy="current-question" min={question.min ?? 0} max={question.max ?? 100}
+                    step={question.step ?? 1} unit={displayQuestion.unit}
+                    value={currentValue !== null ? currentValue : (question.min || 0)} onChange={setCurrentValue} />
                   <div className="flex justify-between text-sm text-slate-500 mt-4 px-1">
                     <span>{question.min}</span>
                     <span>{question.max}</span>
@@ -544,7 +505,7 @@ const Questionnaire: React.FC = () => {
                 <div className="space-y-4">
                   <div className="relative">
                     <input
-                      type="number"
+                      type="number" aria-labelledby="current-question"
                       min={question.min ?? 0}
                       max={question.max}
                       step={question.step ?? 1}
@@ -617,7 +578,7 @@ const Questionnaire: React.FC = () => {
               {/* TEXT */}
               {question.type === 'text' && (
                 <div>
-                  <textarea
+                  <textarea aria-labelledby="current-question"
                     value={currentValue || ''}
                     onChange={(e) => setCurrentValue(e.target.value)}
                     placeholder={displayQuestion.placeholder || "اكتب إجابتك هنا…"}
@@ -647,7 +608,7 @@ const Questionnaire: React.FC = () => {
         </AnimatePresence>
       </div>
 
-    </div>
+    </main>
   );
 };
 

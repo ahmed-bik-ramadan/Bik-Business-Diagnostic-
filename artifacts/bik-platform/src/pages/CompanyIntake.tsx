@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { WaveSlider } from '../components/design/WaveSlider';
+import { ProgressRing } from '../components/design/ScoreRing';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock } from 'lucide-react';
@@ -107,22 +109,19 @@ const CompanyIntake: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-cream-bg pb-24 rtl font-arabic">
+    <main className="min-h-screen bg-cream-bg pb-24 rtl font-arabic">
       
       {/* Progress Indicator */}
       <div className="bg-white border-b border-slate-200 sticky top-0 z-50 p-4">
         <div className="max-w-3xl mx-auto w-full">
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-medium text-[#64748B]">الخطوة 2 من 5</span>
-            <span className="text-sm font-bold text-text-dark">40%</span>
-          </div>
-          <div className="w-full bg-[#E2E8F0] h-2 rounded-full overflow-hidden flex flex-row-reverse">
-            <div className="bg-luxury-accent h-full transition-all duration-500 ease-out w-[40%]"></div>
+            <ProgressRing value={40} label="الخطوة 2 من 5" />
           </div>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto w-full p-4 md:p-6 mt-4">
+      <div className="r1-work mt-4">
         
         {/* Header */}
         <div className="mb-8">
@@ -145,8 +144,8 @@ const CompanyIntake: React.FC = () => {
             <p className="text-sm leading-7 text-slate-500 mb-5">بيانات هذا القسم تصف لمن نتحدث، وتساعد على أن يُقرأ تقريرك بعين نشاطك أنت، لا بعين نشاط عام.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-dark mb-1">اسمك الأول <span className="text-red-500">*</span></label>
-                <input 
+                <label htmlFor="intake-firstName" className="block text-sm font-medium text-text-dark mb-1">اسمك الأول <span className="text-red-500">*</span></label>
+                <input id="intake-firstName" 
                   type="text" 
                   value={form.firstName} 
                   onChange={(e) => updateForm('firstName', e.target.value)}
@@ -155,8 +154,8 @@ const CompanyIntake: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-dark mb-1">اسم شركتك أو نشاطك <span className="text-red-500">*</span></label>
-                <input 
+                <label htmlFor="intake-companyName" className="block text-sm font-medium text-text-dark mb-1">اسم شركتك أو نشاطك <span className="text-red-500">*</span></label>
+                <input id="intake-companyName" 
                   type="text" 
                   value={form.companyName} 
                   onChange={(e) => updateForm('companyName', e.target.value)}
@@ -213,7 +212,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionAValid && (
               <motion.section 
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
                 className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('history.heading')}</h2>
@@ -227,7 +226,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => updateForm('companyAge', value)}
-                        className={`p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.companyAge === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.companyAge === value}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -242,7 +242,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => updateForm('founderExperience', value)}
-                        className={`p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.founderExperience === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.founderExperience === value}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -257,7 +258,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => toggleMultiSelect('businessMotivation', value)}
-                        className={`px-4 py-2 rounded-full border-2 text-sm font-medium transition-colors cursor-pointer ${form.businessMotivation.includes(value) ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.businessMotivation.includes(value)}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -272,7 +274,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionBValid && (
               <motion.section 
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
                 className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('planning.heading')}</h2>
@@ -286,7 +288,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => toggleMultiSelect('modelsApplied', value)}
-                        className={`text-right p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.modelsApplied.includes(value) ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.modelsApplied.includes(value)}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -302,15 +305,10 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 {form.modelsApplied.length > 0 && !form.modelsApplied.includes(noModel.value) && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="pt-2">
-                    <label className="block text-sm font-medium text-text-dark mb-4">{copy.text('planning.modelSuccessRate')} <span className="text-luxury-accent font-bold mx-1">{form.modelSuccessRate}%</span></label>
-                    <input 
-                      type="range" min="0" max="100" step="5"
-                      value={form.modelSuccessRate}
-                      onChange={(e) => updateForm('modelSuccessRate', parseInt(e.target.value))}
-                      className="w-full accent-luxury-accent cursor-pointer"
-                      dir="rtl"
-                    />
+                  <motion.div initial={false} animate={{ opacity: 1 }} className="pt-2">
+                    <label htmlFor="intake-modelSuccessRate" id="intake-modelSuccessRate-label" className="mb-4 block font-semibold">{copy.text('planning.modelSuccessRate')} <bdi dir="ltr">{form.modelSuccessRate}%</bdi></label>
+                    <WaveSlider id="intake-modelSuccessRate" labelledBy="intake-modelSuccessRate-label" min={0} max={100} step={5} unit="%"
+                      value={form.modelSuccessRate} onChange={value => updateForm('modelSuccessRate', value)} />
                     <div className="flex justify-between text-xs text-slate-500 mt-1 px-1">
                       <span>{copy.text('planning.successRateMin')}</span>
                       <span>{copy.text('planning.successRateMax')}</span>
@@ -325,7 +323,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionCValid && (
               <motion.section 
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
                 className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('finance.heading')}</h2>
@@ -339,7 +337,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => { updateForm('breakEven', value); if(value==='لا بعد') updateForm('breakEvenTime', ''); }}
-                        className={`flex-1 p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.breakEven === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.breakEven === value}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -348,14 +347,15 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 {form.breakEven === 'نعم' && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mb-6">
+                  <motion.div initial={false} animate={{ opacity: 1 }} className="mb-6">
                     <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.breakEvenTime')} <span className="text-red-500">*</span></label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                        {copy.options('breakEvenTime').map(({ value, label }) => (
                         <button 
                           type="button"
                           key={value} onClick={() => updateForm('breakEvenTime', value)}
-                          className={`p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.breakEvenTime === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                          aria-pressed={form.breakEvenTime === value}
+                          className="r1-choice"
                         >
                           {label}
                         </button>
@@ -371,7 +371,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => updateForm('roi', value)}
-                        className={`p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.roi === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.roi === value}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -386,7 +387,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => { updateForm('hasDebt', value); if(value==='لا'){ updateForm('debtDuration',''); updateForm('debtMonthlyPct',0); } }}
-                        className={`flex-1 p-3 rounded-xl border-2 text-sm font-medium transition-colors cursor-pointer ${form.hasDebt === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.hasDebt === value}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -395,7 +397,7 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 {form.hasDebt === 'نعم' && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                  <motion.div initial={false} animate={{ opacity: 1 }} className="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
                     <div>
                       <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.debtDuration')} <span className="text-red-500">*</span></label>
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
@@ -403,7 +405,8 @@ const CompanyIntake: React.FC = () => {
                           <button 
                             type="button"
                             key={value} onClick={() => updateForm('debtDuration', value)}
-                            className={`p-2 rounded-xl border-2 text-sm transition-colors cursor-pointer ${form.debtDuration === value ? 'border-luxury-accent bg-white text-luxury-accent font-bold' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
+                            aria-pressed={form.debtDuration === value}
+                            className="r1-choice"
                           >
                             {label}
                           </button>
@@ -411,27 +414,17 @@ const CompanyIntake: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.debtMonthlyPct')} <span className="text-luxury-accent font-bold">{form.debtMonthlyPct}%</span></label>
-                      <input 
-                        type="range" min="0" max="60" step="5"
-                        value={form.debtMonthlyPct}
-                        onChange={(e) => updateForm('debtMonthlyPct', parseInt(e.target.value))}
-                        className="w-full accent-luxury-accent cursor-pointer"
-                        dir="rtl"
-                      />
+                      <label htmlFor="intake-debtMonthlyPct" id="intake-debtMonthlyPct-label" className="mb-4 block font-semibold">{copy.text('finance.debtMonthlyPct')} <bdi dir="ltr">{form.debtMonthlyPct}%</bdi></label>
+                      <WaveSlider id="intake-debtMonthlyPct" labelledBy="intake-debtMonthlyPct-label" min={0} max={60} step={5} unit="%"
+                        value={form.debtMonthlyPct} onChange={value => updateForm('debtMonthlyPct', value)} />
                     </div>
                   </motion.div>
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-text-dark mb-4">{copy.text('finance.fixedCostsPct')} <span className="text-luxury-accent font-bold mx-1">{form.fixedCostsPct}%</span></label>
-                  <input 
-                    type="range" min="0" max="100" step="5"
-                    value={form.fixedCostsPct}
-                    onChange={(e) => updateForm('fixedCostsPct', parseInt(e.target.value))}
-                    className="w-full accent-luxury-accent cursor-pointer"
-                    dir="rtl"
-                  />
+                  <label htmlFor="intake-fixedCostsPct" id="intake-fixedCostsPct-label" className="mb-4 block font-semibold">{copy.text('finance.fixedCostsPct')} <bdi dir="ltr">{form.fixedCostsPct}%</bdi></label>
+                  <WaveSlider id="intake-fixedCostsPct" labelledBy="intake-fixedCostsPct-label" min={0} max={100} step={5} unit="%"
+                    value={form.fixedCostsPct} onChange={value => updateForm('fixedCostsPct', value)} />
                 </div>
               </motion.section>
             )}
@@ -441,7 +434,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionDValid && (
               <motion.section 
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
                 className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('market.heading')}</h2>
@@ -464,7 +457,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => toggleMultiSelect('differentiators', value)}
-                        className={`px-4 py-2 rounded-full border-2 text-sm font-medium transition-colors cursor-pointer ${form.differentiators.includes(value) ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.differentiators.includes(value)}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -486,7 +480,8 @@ const CompanyIntake: React.FC = () => {
                       <button 
                         type="button"
                         key={value} onClick={() => updateForm('geographicScope', value)}
-                        className={`p-2 rounded-xl border-2 text-sm text-center font-medium transition-colors flex items-center justify-center cursor-pointer ${form.geographicScope === value ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                        aria-pressed={form.geographicScope === value}
+                        className="r1-choice"
                       >
                         {label}
                       </button>
@@ -502,7 +497,7 @@ const CompanyIntake: React.FC = () => {
             <button 
               type="button"
               onClick={handleSubmit}
-              disabled={!isSectionEValid}
+              disabled={!isSectionEValid} aria-describedby={!isSectionEValid ? "intake-incomplete" : undefined}
               className={`w-full py-4 rounded-xl text-lg font-bold transition-all shadow-md
                 ${isSectionEValid ? 'bg-luxury-accent text-white hover:bg-luxury-accent-hover cursor-pointer hover:shadow-lg' : 'bg-slate-300 text-slate-500 cursor-not-allowed'}
               `}
@@ -510,13 +505,13 @@ const CompanyIntake: React.FC = () => {
               {copy.text('form.submit')}
             </button>
             {!isSectionEValid && (
-              <p className="text-center text-sm text-slate-500 mt-3 font-medium">{copy.text('form.incomplete')}</p>
+              <p id="intake-incomplete" className="mt-3 text-center text-sm text-[var(--text-2)]">{copy.text('form.incomplete')}</p>
             )}
           </div>
 
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
