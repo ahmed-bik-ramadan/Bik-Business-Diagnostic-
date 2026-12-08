@@ -45,7 +45,9 @@ export function WaveSlider({ min, max, step, value, unit = '', labelledBy, id, o
       <div className="r1-wave-track"><Bars count={count} /></div>
       <div className="r1-wave-track r1-wave-filled"><Bars count={count} /></div>
       <span className="r1-wave-needle" />
-      <bdi className="r1-wave-value" dir="ltr">{shown}</bdi>
+      <bdi className="r1-wave-value" dir="ltr">
+        {value}{unit && <span>{unit === '%' ? unit : ` ${unit}`}</span>}
+      </bdi>
     </div>
   </div>;
 }

@@ -146,7 +146,7 @@ const CompanyIntake: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="intake-firstName" className="block text-sm font-medium text-text-dark mb-1">اسمك الأول <span className="text-[var(--st-critical)]">*</span></label>
-                <input id="intake-firstName" 
+                <input id="intake-firstName"
                   type="text" 
                   value={form.firstName} 
                   onChange={(e) => updateForm('firstName', e.target.value)}
@@ -156,7 +156,7 @@ const CompanyIntake: React.FC = () => {
               </div>
               <div>
                 <label htmlFor="intake-companyName" className="block text-sm font-medium text-text-dark mb-1">اسم شركتك أو نشاطك <span className="text-[var(--st-critical)]">*</span></label>
-                <input id="intake-companyName" 
+                <input id="intake-companyName"
                   type="text" 
                   value={form.companyName} 
                   onChange={(e) => updateForm('companyName', e.target.value)}

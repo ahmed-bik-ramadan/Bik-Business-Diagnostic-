@@ -26,7 +26,7 @@ import { handleChat } from '../server/chatHandler.ts';
 // ---- م1: every intake section carries the لماذا نسأل heading ----
 {
   const src = fs.readFileSync('src/pages/CompanyIntake.tsx', 'utf8');
-  const heading = '<p className="text-xs font-bold text-[#146B4F]">';
+  const heading = '<p className="text-xs font-bold text-[var(--text-2)]">';
   const headings = src.split(heading).length - 1;
   assert.equal(headings, 5, 'exactly 5 لماذا نسأل headings, one per section');
   const descriptions = [

@@ -119,7 +119,7 @@ function check(ok: boolean, msg: string) {
   const page = read('src/pages/consultant/ConsultantPage.jsx');
   check(c.includes("from './consultant/ConsultantPage'") && c.includes('setConsultantWhatsApp(APP_CONFIG.consultantWhatsApp)'), 'consultant route renders the approved page and takes the WhatsApp number from config');
   check(['target: 350', 'target: 2000', 'target: 500', 'target: 96'].every(x => page.includes(x)), 'figures are the stated +350, 2000+, +500, 96%');
-  check(page.includes('prefers-reduced-motion'), 'count-up respects reduced motion');
+  check(page.includes("{lead || ''}{target}{tail || ''}") && !page.includes('requestAnimationFrame'), 'consultant figures are immediately final and the case rail has no autoplay');
   const everything = [read('src/pages/Consultant.tsx'), page, read('src/config/appConfig.ts'), read('src/pages/Report.tsx'), read('src/pages/LeadGate.tsx')].join('\n');
   check(!/consultantEmail|@gmail\.com|ahmed\.bik|mailto:/.test(everything), 'no email address anywhere in the client-facing source');
   check(BIK_OFFERS.focusedWeek.includes.length === 3 && BIK_OFFERS.monthlyRetainer.includes.length === 3 && BIK_OFFERS.executiveProject.includes.length === 3, 'offer inclusions are the ones the consultant stated');

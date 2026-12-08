@@ -20,7 +20,8 @@ const text = anon.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 check(anon.includes('أ/ أحمد رمضان') && !anon.includes('ا/ أحمد'), 'courtesy title is written with alif-hamza (أ/)');
 check(!/mailto:|@gmail|@[a-z0-9-]+\.[a-z]{2,}/i.test(anon), 'no email address');
-check(!/<img\b/i.test(anon), 'no images (no third-party logos, no portrait)');
+const images = anon.match(/<img\b[^>]*>/g) || [];
+check(images.length === 1 && images[0].includes('src="/assets/brand/bik-royal-light.webp"'), 'only the supplied BIK logo is rendered');
 check(/https:\/\/wa\.me\/201066966515\?text=/.test(anon), 'WhatsApp links use the configured number with the text inside the link');
 check(!/wa\.me\/(?!201066966515)/.test(anon), 'no other WhatsApp number');
 for (const n of ['أسبوع استشاري مُركَّز', 'المستشار في منصبك — تعاقد شهري', 'التعاقد الاستشاري التنفيذي للمشروع']) check(text.includes(n), `offer present: ${n}`);

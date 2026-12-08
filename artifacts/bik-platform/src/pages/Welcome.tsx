@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Faq from '../components/Faq';
-import { GlassIcon, axisIcons } from '../components/design/GlassIcon';
-import { DIAGNOSTIC_DIMENSIONS } from '../services/deterministicScoring';
+import { GlassIcon } from '../components/design/GlassIcon';
 import { platformCopy } from '../copy/platformCopy';
 import { useDiagnosticStore, type StartMode } from '../store/diagnosticStore';
 import { startSession } from '../services/api';
 import { clearBikStorage } from '../services/analysisRecovery';
 import { buildWhatsAppReportParts } from '../services/reportTextDelivery';
 import { readTransferProgress } from '../services/reportTransferState';
+
+const Faq = lazy(() => import('../components/Faq'));
+const WelcomeAxes = lazy(() => import('../components/design/WelcomeAxes'));
 
 function resumeTarget(state: ReturnType<typeof useDiagnosticStore.getState>): string | null {
   try {
@@ -85,14 +86,9 @@ export default function Welcome() {
           <button type="button" className="mt-2 min-h-11 text-sm underline" onClick={() => { resetSession(); window.location.reload(); }}>ابدأ من جديد</button>
         </section>
 
-        <section className="r1-axis-board" aria-labelledby="welcome-axes">
-          <h2 id="welcome-axes">محاور التشخيص — ليست نتيجة لشركتك</h2>
-          <ul>
-            {Object.keys(DIAGNOSTIC_DIMENSIONS).map((axis, index) => <li key={axis}>
-              <GlassIcon symbol={axisIcons[index]} /> <span>{axis}</span>
-            </li>)}
-          </ul>
-        </section>
+        <Suspense fallback={<div className="r1-axis-board r1-axis-placeholder" aria-hidden="true" />}>
+          <WelcomeAxes />
+        </Suspense>
       </div>
 
       <section className="r1-marketing r1-how">
@@ -107,7 +103,7 @@ export default function Welcome() {
         <p className="mt-2 text-sm text-[var(--text-2)]">نربط كل استنتاج بالإجابات التي بُني عليها.</p>
       </section>
       <div className="bik-welcome-faq r1-marketing pb-12">
-        <Faq group="welcome" />
+        <Suspense fallback={null}><Faq group="welcome" /></Suspense>
       </div>
     </main>
   );

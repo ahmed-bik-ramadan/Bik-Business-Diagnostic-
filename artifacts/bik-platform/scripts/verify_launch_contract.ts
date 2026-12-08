@@ -66,7 +66,11 @@ assert.equal(OFFER_GAP_LINE, 'الفارق بين هذه البطاقات ليس
 assert.equal(BIK_OFFERS.focusedWeek.scope, 'أسبوع واحد يُحسم فيه قرار واحد كنت تؤجله: نتحقق من الأدلة معاً، ثم ننتهي بقرار محسوم لا بملاحظات معلقة.');
 assert.ok(offerCardsSource.includes('المشكلة تستمر بكلفتها الشهرية حتى تُعالج: قرابة ${amount} ${monthlyWaste.currency} على أرقامك المصرّح بها، تقدير استرشادي.'));
 assert.ok(offerCardsSource.includes('OFFER_GAP_LINE') && offerCardsSource.includes('data-testid="offer-gap-line"'), 'offers section carries the single linking line between the three cards');
-assert.ok(offerCardsSource.includes('146B4F'), 'the recommended offer card carries the luxury green');
+const r1Tokens = fs.readFileSync('src/styles/tokens.css', 'utf8');
+const r1Styles = fs.readFileSync('src/styles/design-components.css', 'utf8');
+assert.ok(offerCardsSource.includes('r1-offer') && offerCardsSource.includes('r1-offer-button'));
+assert.match(r1Tokens, /--offer-bg:#191970/);
+assert.match(r1Styles, /\.r1-offer-button \{ background: var\(--offer-cta\)/);
 assert.ok(offerCardsSource.includes('الأنسب لوضعك') && offerCardsSource.includes('data-testid="offer-reason"'), 'the recommendation badge has a visible reason');
 assert.ok(offerCardsSource.includes('data-testid="offer-free-call"') && !offerCardsSource.includes('هدية لك'), 'the free call is inside the shared card');
 assert.ok(offerCardsSource.includes('amount <= 0'), 'a loss line is built only on a valid declared figure, never invented');

@@ -8,7 +8,6 @@ import { buildWhatsAppDossierText } from '../src/services/dualLayerReport';
 import { computeSectorBlindSpots, legacySectorLossTotal } from '../src/services/blindSpotCalculator';
 import { buildWhatsAppReportParts } from '../src/services/reportTextDelivery';
 import { dialectForCountry, reviewCopy } from '../src/services/dialect';
-import { DIAGNOSTIC_DIMENSIONS } from '../src/services/deterministicScoring';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -49,6 +48,8 @@ const routes: string[] = [];
 const react = {
   createElement: (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => ({ type, props: { ...props, children } }),
   useEffect: () => {},
+  lazy: () => 'lazy-view',
+  Suspense: 'suspense',
   useMemo: (build: () => unknown) => build(),
   useState: (initial: unknown) => [typeof initial === 'function' ? (initial as () => unknown)() : initial, () => {}]
 };
@@ -61,8 +62,7 @@ function component(file: string, additions: Record<string, unknown> = {}) {
     'lucide-react': new Proxy({}, { get: (_target, key) => String(key) }),
     'react-router-dom': { useNavigate: () => (route: string) => routes.push(route), Link: 'a' },
     '../components/Faq': { __esModule: true, default: 'faq' },
-    '../components/design/GlassIcon': { GlassIcon: 'glass-icon', axisIcons: [] },
-    '../services/deterministicScoring': { DIAGNOSTIC_DIMENSIONS },
+    '../components/design/GlassIcon': { GlassIcon: 'glass-icon' },
     '../copy/platformCopy': { platformCopy, formatPlatformCopy },
     '../store/diagnosticStore': { useDiagnosticStore: hookedStore },
     '../services/api': api,

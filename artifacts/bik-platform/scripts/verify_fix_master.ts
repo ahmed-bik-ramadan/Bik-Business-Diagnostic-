@@ -82,7 +82,7 @@ const revisedStructure = {
   'src/pages/LeadGate.tsx': '5150f7bd18e191741091e51cf23ccb083db35b9441a8fac5a2b411780c01ee99',
   'src/pages/Report.tsx': '45b60bd2ad65e2bf68ed48345c90618f9c9b56414c9a10196572fa846758caad',
   'src/pages/ReportTransfer.tsx': '3a1eaa979e46580a51e989e046a132e95773ad8d70afb36d65c901a55ca03b2c',
-  'src/pages/Welcome.tsx': '09d225eb7d4de4cc34e74b8842a30728858e75883c0533df3e571c2dd2284634',
+  'src/pages/Welcome.tsx': '646e63dc5c8569e470d927bfc6d273638bc046196a47a81bbf29da0d84e35d99',
   'src/pages/consultant/ConsultantPage.jsx': '64eefc9867c2fa40a3519e0ec1c2de3eda68b85ee03173024eda44cf228911a7',
 };
 for (const [file, expected] of Object.entries({ ...baseline.structure, ...revisedStructure })) {
