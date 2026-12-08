@@ -1,0 +1,128 @@
+@font-face {
+  font-family: Alexandria;
+  src: url('/assets/fonts/alexandria-arabic-700-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: Alexandria;
+  src: url('/assets/fonts/alexandria-latin-700-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-200B, U+2010-205E;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-200B, U+2010-205E;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/assets/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-200B, U+2010-205E;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/assets/fonts/source-serif-4-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-200B, U+2010-205E;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  html { background: var(--bg); }
+  body { background: var(--bg); color: var(--text); line-height: 1.75; font-size: 1rem; }
+  h1, h2, h3 { text-wrap: balance; font-family: var(--font-display); }
+  h1 { font-size: 26px; line-height: 1.32; }
+  h2 { font-size: 22px; }
+  :lang(ar) { letter-spacing: normal; }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  :where(button, summary) { cursor: pointer; }
+  :where(button, summary, input:not([type="checkbox"]), select, textarea) { min-block-size: 44px; }
+  :where(button, a[href], summary, input, select, textarea) {
+    transition: color 120ms var(--ease-standard), background-color 120ms var(--ease-standard),
+      border-color 120ms var(--ease-standard), transform 80ms var(--ease-standard);
+  }
+  :where(button, a[href], summary):active { transform: translateY(1px) scale(.99); }
+  :where(button, input, textarea):disabled { opacity: .5; cursor: not-allowed; }
+  :where(input:not([type="range"], [type="checkbox"]),textarea,select) {
+    background: var(--raised); color: var(--text); border: 1px solid var(--border-input); border-radius: 4px;
+  }
+  :where(input, textarea, select)[aria-invalid="true"] { border: 2px solid var(--st-critical); }
+  :where(input,textarea)::placeholder { color: var(--text-3); opacity: 1; }
+  summary { align-content: center; }
+  [lang="en"] { font-family: 'Source Serif 4', Georgia, serif; }
+  @media (min-width: 768px) {
+    body { font-size: 1.0625rem; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 28px; }
+  }
+}
+.r1-marketing, .r1-work, .r1-report, .r1-reading {
+  box-sizing: content-box;
+  inline-size: auto;
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+.r1-marketing { max-inline-size: var(--layout-marketing); }
+.r1-work { max-inline-size: var(--layout-work); }
+.r1-report { max-inline-size: var(--layout-report); }
+.r1-reading { max-inline-size: var(--layout-reading); }
+.r1-iridescent {
+  background: linear-gradient(125deg, var(--irid-1) 18%, var(--irid-2) 46%, var(--irid-3) 73%, var(--irid-4));
+}
+.r1-button, .r1-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: var(--cta-2);
+  color: var(--on-cta-2);
+}
+.r1-button--primary { min-block-size: 48px; background: var(--cta); color: var(--on-cta); }
+.r1-choice { justify-content: space-between; text-align: start; border: 1px solid var(--border-input); border-radius: 4px; background: var(--raised); color: var(--text); }
+.r1-choice[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--cta); border-color: var(--cta); background: var(--cta-2); }
+.r1-choice svg { flex: none; }
+@media (hover:hover) and (pointer:fine) {
+  .r1-button--primary:hover { background: var(--cta-hover); }
+  .r1-choice:hover { background: var(--cta-2); }
+}
+.r1-dialog { border-radius: 12px; box-shadow: var(--dialog-shadow); }
+.r1-dialog-overlay { background: var(--dialog-overlay); }
+.r1-dialog[data-state='open'] { animation: r1-dialog-enter 180ms var(--ease-enter) both; }
+@keyframes r1-dialog-enter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  :where(button, a[href], summary):active { transform: none; }
+}
