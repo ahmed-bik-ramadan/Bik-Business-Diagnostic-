@@ -333,14 +333,14 @@ export default function ReportTransfer() {
         </section> : partsResult.error ? <p className="mt-8 rounded-xl border border-red-300 bg-white p-5 text-sm leading-7 text-red-800" role="alert">تعذر تقسيم التقرير بأمان. توجد جملة أطول من حد الرسالة الآمن؛ أعد إنشاء التقرير أو تواصل مع الدعم.</p> : progress && selectedPart ? <section className="mt-8 overflow-hidden rounded-[1.7rem] border border-[#0F172A]/10 bg-[#FBFAF6] shadow-[0_20px_70px_rgba(15,23,42,.08)]" data-testid="transfer-part">
           <div className="flex items-center justify-between border-b border-[#0F172A]/10 bg-[#F8F5EC] px-5 py-4">
             <div><p className="text-xs text-[#68717A]">الجزء المحدد</p><h2 className="mt-1 font-bold">الجزء {selectedIndex + 1} من {parts.length}</h2></div>
-            <span className="font-mono text-sm text-[#92763D]">{currentIndex}/{parts.length}</span>
+            <bdi dir="ltr" className="text-sm text-[var(--text-2)]">{currentIndex}/{parts.length}</bdi>
           </div>
           <div className="p-5 md:p-7">
             <div className="mb-5">
               <div className="flex items-center justify-between text-xs font-bold text-[#526B7B]">
                 <span>تقدم الإرسال</span><span>{currentIndex} من {parts.length}</span>
               </div>
-              <progress className="mt-2 h-2 w-full accent-[#C9A961]" value={currentIndex} max={parts.length} aria-label="تقدم إرسال أجزاء التقرير" data-testid="transfer-progress" />
+              <progress className="sr-only" value={currentIndex} max={parts.length} aria-label="تقدم إرسال أجزاء التقرير" data-testid="transfer-progress" />
             </div>
             <ol className="mb-5 grid gap-2 sm:grid-cols-2" aria-label="حالة كل جزء">
               {progress.parts.map((part, index) => {
@@ -366,7 +366,7 @@ export default function ReportTransfer() {
               <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3.5 font-bold text-white hover:bg-[#26354E] disabled:cursor-not-allowed disabled:opacity-50" data-testid="open-whatsapp">
                 {selectedPart.status === 'sent' ? 'أعد فتح واتساب لهذا الجزء' : `افتح واتساب وأرسل الجزء ${selectedIndex + 1}`} <ArrowUpRight size={18} />
               </button>
-              <button type="button" onClick={acknowledgeCurrent} disabled={!canConfirmSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#0F172A]/20 px-5 py-3.5 font-bold text-[#0F172A] hover:bg-[#F4F1E9] disabled:cursor-not-allowed disabled:opacity-45" data-testid="acknowledge-part">
+              <button type="button" onClick={acknowledgeCurrent} disabled={!canConfirmSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#0F172A]/20 px-5 py-3.5 font-bold text-[#0F172A] hover:bg-[#F4F1E9] disabled:cursor-not-allowed disabled:opacity-45" data-testid="acknowledge-part" aria-busy={confirming}>
                 <Check size={17} /> {confirming ? 'جارٍ حفظ التأكيد…' : selectedPart.status === 'sent' ? 'تم تأكيد هذا الجزء' : secondsLeft !== null && secondsLeft > 0 ? `أؤكد أنني أرسلت هذا الجزء (بعد ${secondsLeft} ث)` : 'أؤكد أنني أرسلت هذا الجزء'}
               </button>
             </div>

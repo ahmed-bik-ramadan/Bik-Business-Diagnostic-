@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
@@ -6,6 +6,7 @@ import { generateDiagnosticReport } from '../services/diagnose';
 import { processingReviewRedirect } from '../services/reviewContent';
 import { computeDeterministicScore } from '../services/deterministicScoring';
 
+const ProcessingLogo = lazy(() => import('../components/processing/ProcessingLogo'));
 const MINIMUM_MS = 6000;
 const PROGRESS_INTERVAL_MS = 50;
 const DONE_TRANSITION_MS = 200;
@@ -97,60 +98,56 @@ const Processing: React.FC = () => {
   const currentStage = Math.floor(progress / (100 / STAGES.length));
 
   return (
-    <div className="min-h-screen bg-navy flex flex-col items-center justify-center p-6 rtl font-arabic relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-700 via-navy to-navy" />
-      <div className="mb-12">
-        <span className="text-[#C9A961] font-bold text-6xl tracking-wider font-display">BIK</span>
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
+    <main className="theme-dark r1-iridescent flex min-h-[100dvh] items-center justify-center px-5 py-8 text-[var(--text)]">
+      <div className="w-full max-w-md" aria-busy={status === 'loading'}>
         {state.status === 'error' ? (
-          <div data-testid="processing-error" className="bg-slate-900 rounded-2xl border border-[#C9A961]/30 p-6 md:p-8 text-center shadow-xl">
-            <div className="bg-[#C9A961]/10 text-[#C9A961] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-[#C9A961]/20">
+          <div data-testid="processing-error" className="rounded-[12px] bg-[var(--raised)] p-6 text-center md:p-8">
+            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center text-[var(--st-critical)]">
               <AlertCircle size={32} aria-hidden="true" />
             </div>
 
-            <h2 className="text-xl font-bold text-white mb-3 font-display">تعذّر إكمال التحليل</h2>
-            <p className="text-slate-300 text-sm leading-relaxed mb-6">
+            <h1 className="mb-3 text-xl font-bold">تعذّر إكمال التحليل</h1>
+            <p className="text-[var(--text-2)] text-sm leading-relaxed mb-6">
               تعذّر إكمال التحليل. حاول مرة أخرى، أو تواصل مع المستشار مباشرة.
             </p>
 
             <button
               type="button"
               onClick={() => setState({ status: 'loading', progress: 0 })}
-              className="w-full bg-[#C9A961] hover:bg-[#E1C27B] text-[#0F172A] font-bold py-3.5 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
+              className="r1-button r1-button--primary w-full"
             >
               <RefreshCw size={18} aria-hidden="true" />
               <span>حاول مرة أخرى</span>
             </button>
 
-            {state.message && <p role="alert" className="mt-5 text-sm text-red-300 leading-7">{state.message}</p>}
+            {state.message && <p role="alert" className="mt-5 text-sm text-[var(--text)] leading-7">{state.message}</p>}
           </div>
         ) : (
           <div className="text-center">
-            <div className="text-white text-center mb-8">
-              <p id="processing-title" className="text-xl md:text-2xl font-medium font-display">جارٍ حساب القراءة من إجاباتك</p>
-              <p className="mt-3 text-sm leading-7 text-slate-300">يعالج محرك BIK داخل المتصفح الإجابات المتاحة لتوليد التقرير؛ ولا تُرسل هذه الإجابات إلى خادم BIK أو نموذج خارجي.</p>
+            <div className="r1-processing-frame mx-auto">
+              <Suspense fallback={null}><ProcessingLogo durationMs={MINIMUM_MS} /></Suspense>
+            </div>
+            <div className="mb-5 text-center">
+              <h1 id="processing-title" className="text-xl font-bold md:text-2xl">جارٍ حساب القراءة من إجاباتك</h1>
+              <p className="mt-3 text-sm leading-7 text-[var(--text-2)]">يعالج محرك BIK داخل المتصفح الإجابات المتاحة لتوليد التقرير؛ ولا تُرسل هذه الإجابات إلى خادم BIK أو نموذج خارجي.</p>
             </div>
             <ol className="mb-6 space-y-3 text-right">
               {STAGES.map((stage, index) => (
                 <li key={stage} aria-current={index === currentStage ? 'step' : undefined}
-                  className={`flex items-center gap-3 ${index === currentStage ? 'text-[#C9A961] font-bold' : 'text-slate-300'}`}>
-                  <span className="grid h-6 w-6 place-items-center rounded-full border border-[#C9A961]/50" aria-hidden="true">
-                    {index < currentStage && <Check size={16} className="text-[#C9A961]" />}
+                  className={`flex items-center gap-3 ${index === currentStage ? 'text-[var(--text)] font-bold' : 'text-[var(--text-2)]'}`}>
+                  <span className="grid h-6 w-6 place-items-center rounded-[4px] border border-[var(--border-input)]" aria-hidden="true">
+                    {index < currentStage && <Check size={16} className="text-[var(--st-stable)]" />}
                   </span>
                   {stage}
                 </li>
               ))}
             </ol>
-            <div role="progressbar" aria-labelledby="processing-title" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}
-              className="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700">
-              <div className="bg-[#C9A961] h-full motion-safe:transition-[width] motion-safe:duration-150 motion-safe:ease-linear" style={{ width: `${progress}%` }} />
-            </div>
+            <div role="progressbar" aria-labelledby="processing-title" aria-valuemin={0} aria-valuemax={100}
+              aria-valuenow={progress} className="sr-only" />
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
@@ -36,6 +36,10 @@ export default function LeadGate() {
   const [hasExistingConsent, setHasExistingConsent] = useState(() => readSharingConsent(sessionId));
   const [consent, setConsent] = useState(() => readSharingConsent(sessionId));
   const [error, setError] = useState('');
+  const nameInput = useRef<HTMLInputElement>(null);
+  const companyInput = useRef<HTMLInputElement>(null);
+  const phoneInput = useRef<HTMLInputElement>(null);
+  const invalidPhone = Boolean(error && name.trim() && business.trim() && !normalizePhoneNumber(code, digits));
 
   useEffect(() => {
     if (!report) navigate('/processing', { replace: true });
@@ -47,11 +51,17 @@ export default function LeadGate() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!name.trim() || !business.trim()) return setError('أكمل الاسم واسم النشاط للمتابعة.');
+    if (!name.trim() || !business.trim()) {
+      (!name.trim() ? nameInput : companyInput).current?.focus();
+      return setError('أكمل الاسم واسم النشاط للمتابعة.');
+    }
     const fullWhatsapp = normalizePhoneNumber(code, digits);
-    if (!fullWhatsapp) return setError(code === '+00'
+    if (!fullWhatsapp) {
+      phoneInput.current?.focus();
+      return setError(code === '+00'
       ? 'اختر رمز الدولة، أو أدخل الرقم الدولي كاملاً مع علامة +.'
-      : 'أدخل رقم واتساب صحيحاً من 7 إلى 15 رقماً.');
+        : 'أدخل رقم واتساب صحيحاً من 7 إلى 15 رقماً.');
+    }
     if (!consent) return setError('يلزم تأكيد موافقتك الصريحة قبل تجهيز مشاركة التقرير.');
     // بعد اكتمال الإرسال لا تُعاد الموافقة ولا تُكتب أي نسخ جديدة: علامة الاكتمال هي إثبات
     // النهاية، والتحليل الكامل يُفتح منها مباشرة، فلا تعود أي نسخة إلى التخزين بعد المحو.
@@ -151,10 +161,10 @@ export default function LeadGate() {
           <form onSubmit={submit} className="mt-7 space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block text-sm font-semibold">الاسم
-                <input required autoComplete="name" value={name} onChange={e => setName(e.target.value)} className="mt-2 w-full rounded-xl border border-[#0F172A]/15 bg-white px-4 py-3 font-normal focus:border-[#C9A961]" />
+                <input ref={nameInput} aria-invalid={Boolean(error && !name.trim())} aria-describedby={error && !name.trim() ? "lead-error" : undefined} required autoComplete="name" value={name} onChange={e => setName(e.target.value)} className="mt-2 w-full rounded-xl border border-[#0F172A]/15 bg-white px-4 py-3 font-normal focus:border-[#C9A961]" />
               </label>
               <label className="block text-sm font-semibold">اسم الشركة أو النشاط
-                <input required value={business} onChange={e => setBusiness(e.target.value)} className="mt-2 w-full rounded-xl border border-[#0F172A]/15 bg-white px-4 py-3 font-normal focus:border-[#C9A961]" />
+                <input ref={companyInput} aria-invalid={Boolean(error && !business.trim())} aria-describedby={error && !business.trim() ? "lead-error" : undefined} required value={business} onChange={e => setBusiness(e.target.value)} className="mt-2 w-full rounded-xl border border-[#0F172A]/15 bg-white px-4 py-3 font-normal focus:border-[#C9A961]" />
               </label>
             </div>
             <label className="block text-sm font-semibold">رقم واتساب
@@ -162,7 +172,7 @@ export default function LeadGate() {
                 <select aria-label="رمز الدولة" value={code} onChange={e => { setCode(e.target.value); setDigits(current => sanitizeNationalInput(e.target.value, current)); }} className="max-w-[48%] rounded-xl border border-[#0F172A]/15 bg-white px-3 py-3 text-sm">
                   {countryCodes.map(([country, dial]) => <option key={dial} value={dial}>{country} ({dial})</option>)}
                 </select>
-                <input aria-label="رقم الهاتف" required inputMode="tel" autoComplete="tel-national" dir="ltr" value={digits}  onChange={e => setDigits(sanitizeNationalInput(code, e.target.value))} placeholder={NATIONAL_NUMBER_EXAMPLES[code] || '+4412345678'} className="min-w-0 flex-1 rounded-xl border border-[#0F172A]/15 bg-white px-4 py-3 text-left font-mono font-normal" />
+                <input ref={phoneInput} aria-invalid={invalidPhone} aria-describedby={invalidPhone ? "lead-error" : undefined} aria-label="رقم الهاتف" required inputMode="tel" autoComplete="tel-national" dir="ltr" value={digits}  onChange={e => setDigits(sanitizeNationalInput(code, e.target.value))} placeholder={NATIONAL_NUMBER_EXAMPLES[code] || '+4412345678'} className="min-w-0 flex-1 rounded-xl border border-[#0F172A]/15 bg-white px-4 py-3 text-left font-mono font-normal" />
               </span>
               <span className="mt-1.5 block text-xs font-normal text-[#68717A]">{code === '+00' ? 'اكتب الرقم الدولي كاملاً مع علامة +.' : 'اكتب الرقم بدون الصفر الأول.'}</span>
             </label>
@@ -174,7 +184,7 @@ export default function LeadGate() {
               <a href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">سياسة الخصوصية</a>
               <a href="/terms" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">الشروط</a>
             </div>
-            {error && <p role="alert" className="text-sm font-semibold text-[#8A3F32]">{error}</p>}
+            {error && <p id="lead-error" role="alert" className="text-sm font-semibold text-[#8A3F32]">{error}</p>}
               <button type="submit" disabled={!consent} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-5 py-4 font-bold text-white transition hover:bg-[#26354E] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto">
               {hasExistingConsent ? 'متابعة الجزء الذي توقفت عنده' : 'متابعة إلى تجهيز التقرير'} <ArrowLeft size={18} />
             </button>
