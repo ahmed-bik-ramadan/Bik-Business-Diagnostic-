@@ -56,3 +56,37 @@
 .r1-glass[data-glass='critical'] { --icon-top: var(--st-critical); --icon-color: var(--st-critical); }
 .r1-glass[data-glass='unknown'] { --icon-color: var(--st-unknown); }
 .r1-processing-logo { display: block; inline-size: min(100%, 320px); block-size: auto; aspect-ratio: 4 / 3; margin-inline: auto; }
+
+.r1-welcome-header { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+.r1-brand-image { inline-size: 100px; block-size: auto; flex: none; mix-blend-mode: multiply; }
+.r1-brand-line { font-size: 13px; color: var(--text-2); }
+.r1-welcome-layout { display: grid; align-items: start; gap: 24px; padding-block: 24px 48px; }
+.r1-eyebrow { font-size: 14px; font-weight: 600; color: var(--text-2); margin-block-end: 8px; }
+.r1-display { font-size: clamp(30px, 4.5vw, 58px); font-weight: 700; line-height: 1.32; animation: r1-title-reveal 460ms var(--ease-enter) both; }
+@keyframes r1-title-reveal { from { clip-path: inset(0 0 0 65%); } to { clip-path: inset(0); } }
+.r1-home-action {
+  display: grid; gap: 4px; min-block-size: 48px; padding: 12px; text-align: start;
+  border-radius: 8px; background: var(--raised); border: 1px solid var(--border-input); color: var(--text);
+}
+.r1-home-action span:first-child { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; }
+.r1-home-action span:first-child svg { flex: none; }
+.r1-home-action span + span { font-size: 14px; }
+.r1-home-action--primary { background: var(--cta); border-color: var(--cta); color: var(--on-cta); }
+@media (hover:hover) and (pointer:fine) {
+  .r1-home-action:hover { background: var(--cta-2); }
+  .r1-home-action--primary:hover { background: var(--cta-hover); }
+}
+.r1-axis-board { background: var(--raised); border-radius: 12px; padding: 20px; }
+.r1-axis-board ul { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 12px; margin-block-start: 16px; }
+.r1-axis-board li { display: flex; gap: 8px; align-items: center; min-block-size: 48px; padding-block: 8px; font-size: 14px; border-block-end: 1px solid var(--border); }
+.r1-how { padding-block-end: 48px; }
+.r1-how ol { display: grid; gap: 12px; margin-block-start: 16px; }
+.r1-how li { background: var(--raised); border-radius: 8px; padding: 16px; }
+.r1-how h3 { font-size: 18px; font-weight: 700; }
+.r1-how p { color: var(--text-2); }
+@media (max-width: 520px) { .r1-brand-line { display: none; } }
+@media (min-width: 768px) { .r1-how ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .r1-welcome-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 48px; padding-block: 48px 64px; }
+  .r1-axis-board { margin-block-start: 24px; padding: 32px; }
+}

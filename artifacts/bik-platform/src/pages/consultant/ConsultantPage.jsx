@@ -785,46 +785,12 @@ function Icon({ name, size = 22 }) {
   );
 }
 
-function useCountUp(target, active) {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!active) return undefined;
-    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { setValue(target); return undefined; }
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / 1300);
-      setValue(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target, active]);
-  return value;
-}
-
-function useInView() {
-  const ref = useRef(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    if (typeof IntersectionObserver === 'undefined') { setSeen(true); return undefined; }
-    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { threshold: 0.2 });
-    io.observe(node);
-    return () => io.disconnect();
-  }, []);
-  return [ref, seen];
-}
-
 /* ───────────── بطاقات الأرقام ───────────── */
-function StatCard({ icon, target, lead, tail, label, active }) {
-  const shown = useCountUp(target, active);
+function StatCard({ icon, target, lead, tail, label }) {
   return (
     <div className="bkc-stat">
       <span className="bkc-stat-ic"><Icon name={icon} size={24} /></span>
-      <span className="bkc-stat-n" dir="ltr" aria-label={(lead || '') + target + (tail || '')}>{lead || ''}{shown}{tail || ''}</span>
+      <span className="bkc-stat-n" dir="ltr" aria-label={(lead || '') + target + (tail || '')}>{lead || ''}{target}{tail || ''}</span>
       <span className="bkc-stat-l">{label}</span>
     </div>
   );
@@ -838,28 +804,18 @@ function RegionMap() {
   return (
     <div className="bkc-mapbox">
       <svg className="bkc-map" viewBox={'0 0 ' + MAP_VIEWBOX[0] + ' ' + MAP_VIEWBOX[1]} role="img" aria-label="خريطة تبين الدول الأربع عشرة التي عمل فيها المستشار">
-        <defs>
-          <linearGradient id="bkcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F2D98B" /><stop offset="1" stopColor="#C9A961" /></linearGradient>
-          <radialGradient id="bkcSea" cx="0.55" cy="0.55" r="0.75"><stop offset="0" stopColor="#1B2B4D" /><stop offset="1" stopColor="#0B1222" /></radialGradient>
-          <pattern id="bkcDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#FFFFFF" fillOpacity="0.07" /></pattern>
-          <filter id="bkcGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
-        </defs>
-        <rect width={MAP_VIEWBOX[0]} height={MAP_VIEWBOX[1]} fill="url(#bkcSea)" />
-        <rect width={MAP_VIEWBOX[0]} height={MAP_VIEWBOX[1]} fill="url(#bkcDots)" />
-        {others.map((s, i) => <path key={i + '-' + s.id} d={s.d} fill="#23325A" stroke="#33466F" strokeWidth="0.7" />)}
-        <g filter="url(#bkcGlow)" opacity="0.75" aria-hidden="true">
-          {marked.map((s, i) => <path key={'g' + i + s.id} d={s.d} fill="#E6C46E" />)}
-        </g>
-        {marked.map((s, i) => (
-          <path key={'m' + i + s.id} d={s.d} fill="url(#bkcGold)" stroke="#0B1222" strokeWidth="1" strokeLinejoin="round" />
-        ))}
+        <rect width={MAP_VIEWBOX[0]} height={MAP_VIEWBOX[1]} fill="var(--raised)" />
+        {others.map((shape, index) => <path key={index + '-' + shape.id} d={shape.d}
+          fill="var(--sunk)" stroke="var(--border-input)" strokeWidth="0.7" />)}
+        {marked.map((shape, index) => <path key={'m' + index + shape.id} d={shape.d}
+          fill="var(--accent)" stroke="var(--comp)" strokeWidth="1" strokeLinejoin="round" />)}
         {Object.keys(MAP_LABELS).map((iso) => MAP_CAPS[iso] && (
           <text key={iso} x={MAP_CAPS[iso][0] + MAP_LABELS[iso][1]} y={MAP_CAPS[iso][1] + MAP_LABELS[iso][2]} textAnchor="middle" dominantBaseline="middle" className="bkc-map-lb">{MAP_LABELS[iso][0]}</text>
         ))}
-        {caps.map((iso, i) => (
+        {caps.map(iso => (
           <g key={iso} aria-hidden="true">
-            <circle className="bkc-pulse" style={{ animationDelay: ((i * 0.37) % 2.4).toFixed(2) + 's' }} cx={MAP_CAPS[iso][0]} cy={MAP_CAPS[iso][1]} r="7" fill="none" stroke="#FFFFFF" strokeWidth="2" />
-            <circle cx={MAP_CAPS[iso][0]} cy={MAP_CAPS[iso][1]} r="4" fill="#0B1222" stroke="#FFFFFF" strokeWidth="1.6" />
+
+            <circle cx={MAP_CAPS[iso][0]} cy={MAP_CAPS[iso][1]} r="4" fill="var(--brand)" stroke="var(--raised)" strokeWidth="1.6" />
           </g>
         ))}
       </svg>
@@ -910,7 +866,7 @@ function CaseTile({ item, onOpen, copy }) {
   const x = EXTRA[item.id];
   const rows = tileRows(x);
   return (
-    <button type="button" className="bkc-tile" dir="rtl" tabIndex={copy ? -1 : 0} aria-hidden={copy ? 'true' : undefined} onClick={(e) => onOpen(item, e.currentTarget)}>
+    <button type="button" className="bkc-tile" dir="rtl" onClick={(e) => onOpen(item, e.currentTarget)}>
       <span className="bkc-tile-h">
         <span className="bkc-tile-ic"><Icon name={x.icon} size={22} /></span>
         <span className="bkc-tile-w"><b>{item.sector || 'قطاع غير محدد'}</b><i>{countryName(item.country)}</i></span>
@@ -924,81 +880,23 @@ function CaseTile({ item, onOpen, copy }) {
   );
 }
 
-function Carousel({ onOpen, paused }) {
+function Carousel({ onOpen }) {
   const trackRef = useRef(null);
-  const st = useRef({ pos: 0, last: -1, hold: false, timer: 0, visible: true });
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return undefined;
-    const s = st.current;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const half = () => el.scrollWidth / 2;
-    s.pos = half();
-    el.scrollLeft = s.pos;
-    s.last = el.scrollLeft;
-    let raf = 0;
-    let prev = 0;
-    const SPEED = 30; /* بكسل في الثانية: حركة بطيئة من اليسار إلى اليمين */
-    const tick = (t) => {
-      const dt = prev ? Math.min(64, t - prev) : 16;
-      prev = t;
-      if (!reduced && !s.hold && s.visible && !pausedRef.current) {
-        const h = half();
-        s.pos -= (SPEED * dt) / 1000;
-        if (s.pos <= 2) s.pos += h;
-        el.scrollLeft = s.pos;
-        s.last = el.scrollLeft;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    let io;
-    if (typeof IntersectionObserver !== 'undefined') {
-      io = new IntersectionObserver((entries) => { s.visible = entries.some((e) => e.isIntersecting); }, { threshold: 0.05 });
-      io.observe(el);
-    }
-    return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); clearTimeout(s.timer); };
-  }, []);
-
-  const bump = (ms = 2200) => {
-    const s = st.current;
-    s.hold = true;
-    clearTimeout(s.timer);
-    s.timer = setTimeout(() => { s.hold = false; if (trackRef.current) s.pos = trackRef.current.scrollLeft; }, ms);
-  };
-  const onScroll = () => {
-    const el = trackRef.current;
-    const s = st.current;
-    if (!el) return;
-    if (Math.abs(el.scrollLeft - s.last) < 1.5) return; /* حركتنا نحن */
-    bump();
-    const h = el.scrollWidth / 2;
-    if (el.scrollLeft > h) el.scrollLeft -= h;
-    else if (el.scrollLeft < 2) el.scrollLeft += h;
-    s.pos = el.scrollLeft;
-    s.last = el.scrollLeft;
-  };
-  const nudge = (dir) => {
-    const el = trackRef.current;
-    if (!el) return;
-    bump(3000);
-    el.scrollBy({ left: dir * 262, behavior: 'smooth' });
+  const nudge = (direction) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * Math.min(280, track.clientWidth), behavior: 'instant' });
   };
 
-  return (
-    <div className="bkc-car">
-      <button type="button" className="bkc-car-btn l" aria-label="الحالات السابقة" onClick={() => nudge(-1)}><Icon name="chevL" /></button>
-      <button type="button" className="bkc-car-btn r" aria-label="الحالات التالية" onClick={() => nudge(1)}><Icon name="chevR" /></button>
-      <div className="bkc-track" dir="ltr" ref={trackRef} onScroll={onScroll} onPointerDown={() => bump(2600)} onPointerEnter={() => { st.current.hold = true; clearTimeout(st.current.timer); }} onPointerLeave={() => bump(900)} onWheel={() => bump()} onFocus={() => bump(4000)}>
-        {[false, true].map((copy) => (
-          ORDERED.map((c) => <CaseTile key={(copy ? 'b' : 'a') + c.id} item={c} copy={copy} onOpen={onOpen} />)
-        ))}
-      </div>
+  return <div className="bkc-car bkc-wrap">
+    <div className="bkc-car-controls">
+      <button type="button" className="bkc-car-btn" aria-label="الحالات السابقة" onClick={() => nudge(1)}><Icon name="chevR" /></button>
+      <button type="button" className="bkc-car-btn" aria-label="الحالات التالية" onClick={() => nudge(-1)}><Icon name="chevL" /></button>
     </div>
-  );
+    <div className="bkc-track" ref={trackRef}>
+      {ORDERED.map(item => <CaseTile key={item.id} item={item} onOpen={onOpen} />)}
+    </div>
+  </div>;
 }
 
 /* ───────────── نافذة الحالة ───────────── */
@@ -1063,26 +961,25 @@ function CaseModal({ item, onClose, contact, setContact, visitor }) {
 export default function ConsultantPage({ visitor, country = visitor?.country }) {
   const [open, setOpen] = useState(null);
   const [contact, setContact] = useState({ name: '', company: '' });
-  const [statsRef, statsSeen] = useInView();
   const returnFocus = useRef(null);
   const openCase = (item, trigger) => { returnFocus.current = trigger; setOpen(item); };
   const closeCase = useMemo(() => () => { setOpen(null); if (returnFocus.current && returnFocus.current.focus) returnFocus.current.focus(); }, []);
   const baseMsg = (what, minutes = FREE_MINUTES) => waUrl(buildMessage({ name: (visitor && visitor.name) || contact.name, company: (visitor && visitor.company) || contact.company, service: what, visitor, minutes }));
 
   return (
-    <div className="bkc" dir="rtl" lang="ar">
+    <main className="bkc" dir="rtl" lang="ar">
       <style>{CSS}</style>
 
       <section className="bkc-hero">
         <div className="bkc-wrap">
           <header className="bkc-top">
-            <a className="bkc-brand" href="/"><span className="bkc-logo">BIK</span><span>تشخيص الأعمال ووضوح القرار</span></a>
+            <a className="bkc-brand" href="/"><img className="r1-brand-image" src="/assets/brand/bik-royal-light.webp" width="1536" height="1152" alt="BIK Business Solutions" /><span>تشخيص الأعمال ووضوح القرار</span></a>
             <a className="bkc-back" href="/">العودة للتشخيص</a>
           </header>
           <div className="bkc-hero-in">
             <div className="bkc-kicker">مستشار تطوير وحلول الأعمال — مُصمِّم منصة BIK</div>
             <h1>أ/ أحمد رمضان</h1>
-            <div className="bkc-role" dir="ltr">Business transformation &amp; development consultant</div>
+            <div className="bkc-role" dir="ltr" lang="en">Business transformation &amp; development consultant</div>
             <p className="bkc-tag">المرشد الذي يفكر مكانك، ويقود القرار عنك</p>
             <p className="bkc-intro">
               <span>المرشد لا ينتظر أن تسأله: يمشي الطريق قبلك، ويحمل عنك عبء القرار حين تتوقف الخيارات.</span>
@@ -1094,10 +991,10 @@ export default function ConsultantPage({ visitor, country = visitor?.country }) 
         </div>
       </section>
 
-      <section className="bkc-stats" ref={statsRef} aria-label="أرقام المستشار">
+      <section className="bkc-stats" aria-label="أرقام المستشار">
         <div className="bkc-wrap bkc-stats-grid">
           {STATS.map((s) => (
-            <StatCard key={s.label} icon={s.icon} target={s.target === 'COUNTRIES' ? COUNTRY_COUNT : s.target} lead={s.lead} tail={s.tail} label={s.label} active={statsSeen} />
+            <StatCard key={s.label} icon={s.icon} target={s.target === 'COUNTRIES' ? COUNTRY_COUNT : s.target} lead={s.lead} tail={s.tail} label={s.label} />
           ))}
         </div>
         <p className="bkc-stats-note">{EXPERIENCE}</p>
@@ -1115,7 +1012,7 @@ export default function ConsultantPage({ visitor, country = visitor?.country }) 
           <h2 id="bkc-ach-h">بعض إنجازاتنا</h2>
           <p className="bkc-sub">اضغط على أي بطاقة لقراءة الحالة كاملة. أسماء العملاء غير منشورة حفاظاً على خصوصيتهم، والأرقام والتفاصيل كما أفاد بها المستشار.</p>
         </div>
-        <Carousel onOpen={openCase} paused={!!open} />
+        <Carousel onOpen={openCase} />
       </section>
 
       <ConsultantPathways country={country} />
@@ -1144,7 +1041,7 @@ export default function ConsultantPage({ visitor, country = visitor?.country }) 
 
       <section className="bkc-final">
         <div className="bkc-wrap">
-          <ServiceRequest contact={contact} setContact={setContact} visitor={visitor} caseTitle="" dark />
+          <ServiceRequest contact={contact} setContact={setContact} visitor={visitor} caseTitle="" />
         </div>
       </section>
 
@@ -1153,163 +1050,74 @@ export default function ConsultantPage({ visitor, country = visitor?.country }) 
       </div>
 
       {open && <CaseModal item={open} onClose={closeCase} contact={contact} setContact={setContact} visitor={visitor} />}
-    </div>
+    </main>
   );
 }
 
 /* ───────────── التنسيق ───────────── */
 const CSS = `
-.bkc{--ink:#0F172A;--ink2:#17233F;--gold:#C9A961;--gold-b:#E6C46E;--gold-d:#806228;--bg:#F2F4F7;--card:#FFFFFF;--muted:#526B7B;--line:rgba(15,23,42,.12);--bad:#B42318;--good:#067647;font-family:'Noto Sans Arabic','IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;min-height:100vh;-webkit-text-size-adjust:100%;overflow-x:hidden}
-.bkc *{box-sizing:border-box}
-.bkc a{text-decoration:none;color:inherit}
-.bkc button,.bkc input{font-family:inherit}
-.bkc-wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.bkc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
-.bkc-brand{min-height:44px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;line-height:1.5;color:#fff}
-.bkc-logo{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:900;font-size:13px}
-.bkc-back{white-space:nowrap;font-size:13px;font-weight:700;color:var(--gold-b);min-height:44px;display:inline-flex;align-items:center}
-.bkc-hero{background:radial-gradient(120% 70% at 50% 0%,#1D2D54 0%,var(--ink) 62%);color:#fff;padding:0 0 96px;position:relative}
-.bkc-hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(201,169,97,.16) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%);pointer-events:none}
-.bkc-hero .bkc-wrap{position:relative}
-.bkc-hero-in{text-align:center;padding-top:20px}
-.bkc-kicker{display:inline-block;padding:6px 16px;border:1px solid rgba(201,169,97,.55);border-radius:999px;font-size:13px;font-weight:700;color:var(--gold-b);background:rgba(201,169,97,.08)}
-.bkc-hero h1{margin:18px 0 0;font-size:44px;line-height:1.2;font-weight:900}
-.bkc-role{margin-top:8px;font-size:16px;font-weight:600;color:var(--gold-b);letter-spacing:.01em}
-.bkc-tag{margin:30px 0 0;font-size:30px;line-height:1.5;font-weight:900;color:#fff}
-.bkc-intro{margin:26px auto 0;max-width:620px;font-size:17px;line-height:2.05;color:#E2E8F0}
-.bkc-intro b{color:var(--gold-b);font-weight:800}
-.bkc-stats-note{margin:18px 0 0;text-align:center;font-size:13px;color:var(--muted)}
-.bkc-m-q{margin:22px 0 0;font-size:16px;font-weight:800;line-height:1.8}
+.bkc{background:var(--bg);color:var(--text);line-height:1.75;min-block-size:100vh}
+.bkc-wrap{max-inline-size:var(--layout-marketing);margin-inline:auto;padding-inline:var(--page-gutter)}
+.bkc-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}
+.bkc-brand,.bkc-back{display:inline-flex;align-items:center;gap:8px;color:var(--link);font-size:14px;min-block-size:44px}
+.bkc-hero{padding-block-end:48px}
+.bkc-hero-in{padding-block-start:24px;max-inline-size:820px}
+.bkc-kicker,.bkc-role{color:var(--text-2);font-size:16px}
+.bkc-role{text-align:start;direction:ltr;width:fit-content}
+.bkc-hero h1{font-size:clamp(32px,5vw,58px);font-weight:700;line-height:1.32;margin-block:8px 16px}
+.bkc-tag{font-size:clamp(22px,3vw,36px);font-family:var(--font-display);font-weight:700;margin-block:24px 12px}
+.bkc-intro{color:var(--text-2);max-inline-size:720px}
 .bkc-intro span{display:block}
-.bkc-intro span+span{margin-top:6px}
-.bkc-m-story{margin:12px 0 0;font-size:15.5px;line-height:2;color:#1E293B}
-.bkc-m-ex{margin-top:16px;padding:12px 14px;border-radius:14px;background:#FBF6E8;border-right:4px solid var(--gold)}
-.bkc-m-ex h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--gold-d)}
-.bkc-m-ex dl{margin:0}.bkc-m-ex dt{font-weight:800;font-size:14px;margin-top:8px}.bkc-m-ex dd{margin:2px 0 0;font-size:14px;line-height:1.85;color:#334155}
-.bkc-sub-g{margin:6px 0 0;font-size:15px;color:var(--muted)}
-.bkc-wis{margin:28px auto 0;max-width:640px;text-align:right;display:grid;gap:0;border-top:1px solid rgba(255,255,255,.14)}
-.bkc-wis div{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-.bkc-wis dt{font-size:14px;font-weight:800;color:var(--gold-b);padding-top:2px}
-.bkc-wis dd{margin:0;font-size:16px;line-height:1.85;color:#E2E8F0}
-.bkc-cta{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:54px;margin:30px auto 0;padding:0 34px;border-radius:14px;background:var(--gold);color:var(--ink)!important;font-weight:800;font-size:17px;text-align:center}
-.bkc-cta.sm{width:100%;min-height:50px;margin-top:20px;background:var(--ink);color:#fff!important;font-size:15px}
-.bkc-how{margin:26px auto 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:14px;line-height:1.8;color:#CBD5E1;max-width:640px;text-align:right}
-.bkc-how strong{color:#fff}
-.bkc-stats{position:relative;margin-top:-56px;padding-bottom:12px}
-.bkc-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.bkc-stat{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border-radius:18px;padding:18px 10px 16px;box-shadow:0 10px 30px rgba(15,23,42,.14);border-top:3px solid var(--gold)}
-.bkc-stat-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#F6EFD9;color:var(--gold-d)}
-.bkc-stat-pre{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted);line-height:1}
-.bkc-stat-n{margin-top:8px;font-size:34px;line-height:1.1;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
-.bkc-stat-pre+.bkc-stat-n{margin-top:4px}
-.bkc-stat-l{margin-top:6px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:600}
-.bkc-sec{padding:48px 0}
-.bkc-sec h2{margin:0 0 18px;font-size:27px;line-height:1.5;font-weight:900}
-.bkc-sub{margin:-6px 0 0;font-size:14px;color:var(--muted);max-width:640px}
-.bkc-alt{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.bkc-dark{background:var(--ink);color:#fff;margin-top:36px}
-.bkc-mapbox{border-radius:20px;overflow:hidden;border:1px solid rgba(201,169,97,.35);box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.bkc-map{display:block;width:100%;height:auto;touch-action:manipulation}
-.bkc-map-lb{font-size:20px;font-weight:800;fill:#0F172A;font-family:inherit}
-.bkc-pulse{transform-box:fill-box;transform-origin:center;animation:bkcPulse 2.4s ease-out infinite;opacity:0}
-@keyframes bkcPulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.6);opacity:0}}
-.bkc-map-cap{padding:12px 16px;background:#0B1222;color:var(--gold-b);font-weight:700;font-size:14px;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}
-.bkc-ach{padding-bottom:40px}
-.bkc-car{position:relative;margin-top:22px}
-.bkc-car:before,.bkc-car:after{content:"";position:absolute;top:0;bottom:0;width:32px;z-index:2;pointer-events:none}
-.bkc-car:before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
-.bkc-car:after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
-.bkc-track{display:flex;gap:14px;overflow-x:auto;padding:6px 20px 22px;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
-.bkc-track::-webkit-scrollbar{display:none}
-.bkc-car-btn{position:absolute;top:50%;z-index:3;width:44px;height:44px;margin-top:-30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:none;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(15,23,42,.18)}
-.bkc-car-btn.l{left:10px}
-.bkc-car-btn.r{right:10px}
-.bkc-tile{flex:0 0 236px;height:372px;display:flex;flex-direction:column;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 0 14px;cursor:pointer;color:var(--ink);box-shadow:0 8px 22px rgba(15,23,42,.1);overflow:hidden;font-size:14px}
-.bkc-tile:hover{border-color:var(--gold)}
-.bkc-tile-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ink);color:#fff}
-.bkc-tile-ic{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--ink)}
-.bkc-tile-w{display:flex;flex-direction:column;min-width:0;line-height:1.5}
-.bkc-tile-w b{font-size:12px;font-weight:700;color:var(--gold-b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bkc-tile-w i{font-style:normal;font-size:13px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bkc-tile-t{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:12px 14px 0;font-size:16px;line-height:1.7;font-weight:800}
-.bkc-tile-r{display:block;margin:10px 14px 0;font-size:13px;line-height:1.7;color:#334155}
-.bkc-tile-r em{display:block;font-style:normal;font-size:12px;font-weight:800}
-.bkc-tile-r.bad em{color:var(--bad)}
-.bkc-tile-r.good em{color:var(--good)}
-.bkc-tile-r.mid em{color:var(--gold-d)}
-.bkc-tile-r span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.bkc-tile-m{margin:auto 14px 0;display:flex;align-items:center;gap:4px;min-height:32px;font-size:14px;font-weight:800;color:var(--gold-d)}
-.bkc-muted{color:var(--muted)!important}
-.bkc-modal{position:fixed;inset:0;z-index:50;background:rgba(8,13,28,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px;animation:bkcFade .18s ease-out}
-.bkc-m-p{position:relative;width:100%;max-width:520px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:bkcPop .2s ease-out}
-@keyframes bkcFade{from{opacity:0}to{opacity:1}}
-@keyframes bkcPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-.bkc-m-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--ink);color:#fff;flex:0 0 auto}
-.bkc-m-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--ink)}
-.bkc-m-x{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
-.bkc-m-bd{overflow-y:auto;padding:18px 18px 24px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.bkc-m-t{margin:0;font-size:21px;line-height:1.65;font-weight:900}
-.bkc-m-facts{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.bkc-m-facts div{padding:4px 12px;border-radius:999px;background:var(--bg);font-size:12px}
-.bkc-m-facts dt{display:inline;font-weight:700;color:var(--muted)}
-.bkc-m-facts dt:after{content:": "}
-.bkc-m-facts dd{display:inline;margin:0;font-weight:800}
-.bkc-m-sec{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--bg);border-right:4px solid var(--line)}
-.bkc-m-sec h4{margin:0;font-size:13px;font-weight:800;color:var(--muted)}
-.bkc-m-sec p{margin:4px 0 0;font-size:15px;line-height:1.85;color:#1E293B}
-.bkc-m-sec ul{margin:6px 0 0;padding:0 18px;font-size:15px;line-height:1.85;color:#1E293B}
-.bkc-m-sec li{margin:2px 0}
-.bkc-m-sec.bad{border-right-color:var(--bad)}.bkc-m-sec.bad h4{color:var(--bad)}
-.bkc-m-sec.mid{border-right-color:var(--gold)}.bkc-m-sec.mid h4{color:var(--gold-d)}
-.bkc-m-sec.good{border-right-color:var(--good)}.bkc-m-sec.good h4{color:var(--good)}
-.bkc-m-note{margin:12px 0 0;font-size:13px;color:var(--muted)}
-.bkc-m-areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.bkc-m-areas span{padding:4px 12px;border-radius:999px;border:1px solid var(--gold);font-size:12px;font-weight:700;color:var(--gold-d)}
-.bkc-m-req{margin-top:22px;padding-top:6px;border-top:1px solid var(--line)}
-.bkc-req{padding-top:14px}
-.bkc-req-t{margin:0;font-size:20px;font-weight:900;line-height:1.6}
-.bkc-req-s{margin:4px 0 0;font-size:14px;color:var(--muted)}
-.bkc-req-f{display:grid;gap:10px;margin-top:14px}
-.bkc-req-f label{display:grid;gap:4px;font-size:13px;font-weight:700}
-.bkc-req-f input{height:48px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:16px;color:var(--ink);background:#fff;width:100%}
-.bkc-req-lb{margin-top:16px;font-size:14px;font-weight:700}
-.bkc-req-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.bkc-svc{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--ink);background:#fff;color:var(--ink)!important;font-size:13px;font-weight:700;line-height:1.5}
-.bkc-svc svg{flex:0 0 auto;color:var(--good)}
-.bkc-svc:hover{background:var(--ink);color:#fff!important}
-.bkc-svc:hover svg{color:var(--gold-b)}
-.bkc-req-n{margin:12px 0 0;font-size:12px;color:var(--muted)}
-.bkc-req.dark{color:#fff;max-width:640px;margin:0 auto}
-.bkc-req.dark .bkc-req-s,.bkc-req.dark .bkc-req-n{color:#CBD5E1}
-.bkc-req.dark .bkc-req-t{font-size:26px}
-.bkc-req.dark .bkc-svc{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.35);color:#fff!important}
-.bkc-req.dark .bkc-svc svg{color:var(--gold-b)}
-.bkc-req.dark .bkc-svc:hover{background:var(--gold);color:var(--ink)!important;border-color:var(--gold)}
-.bkc-req.dark .bkc-svc:hover svg{color:var(--ink)}
-.bkc-services{display:grid;gap:12px}
-.bkc-service{background:var(--card);border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:14px;padding:16px 18px}
-.bkc-service h3{margin:0;font-size:16px;line-height:1.7;font-weight:800}
-.bkc-service p{margin:6px 0 0;font-size:14px;color:#334155}
-.bkc-service span{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold-d)}
-.bkc-offers{display:grid;gap:16px}
-.bkc-method{display:grid;gap:14px}
-.bkc-step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.bkc-step-n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--gold);font-weight:900}
-.bkc-step h3{margin:12px 0 6px;font-size:17px;font-weight:800}
-.bkc-step p{margin:0;font-size:14px;color:#334155}
-.bkc-final{background:radial-gradient(120% 90% at 50% 100%,#1D2D54 0%,var(--ink) 65%);color:#fff;padding:52px 0}
-.bkc :focus-visible{outline:3px solid rgba(201,169,97,.9);outline-offset:3px}
-@media (min-width:760px){
- .bkc-hero h1{font-size:60px}
- .bkc-tag{font-size:46px}
- .bkc-stats-grid{grid-template-columns:repeat(6,1fr)}
- .bkc-offers{grid-template-columns:repeat(3,minmax(0,1fr))}
- .bkc-method{grid-template-columns:repeat(3,1fr)}
- .bkc-car-btn{display:grid}
- .bkc-tile{flex-basis:250px}
- .bkc-req-b{grid-template-columns:1fr 1fr}
- .bkc-req-f{grid-template-columns:1fr 1fr}
- .bkc-m-p{max-width:560px}
-}
-@media (prefers-reduced-motion:reduce){.bkc *{scroll-behavior:auto!important;animation:none!important}}
+.bkc-cta{display:inline-flex;align-items:center;min-block-size:48px;padding:10px 20px;border-radius:8px;margin-block-start:16px;background:var(--cta);color:var(--on-cta);font-weight:600}
+.bkc-how{margin-block-start:24px;padding:16px;background:var(--sunk);border-radius:8px;color:var(--text-2)}
+.bkc-stats{padding-block:24px;background:var(--sunk)}
+.bkc-stats-grid,.bkc-method,.bkc-offers{display:grid;gap:16px}
+.bkc-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bkc-stat{display:grid;gap:8px;align-content:start;background:var(--raised);border-radius:8px;padding:16px}
+.bkc-stat-ic{color:var(--secondary)}
+.bkc-stat-n{font-size:32px;font-weight:600;text-align:start;font-variant-numeric:tabular-nums}
+.bkc-stat-l,.bkc-stats-note,.bkc-sub,.bkc-sub-g{color:var(--text-2);font-size:14px}
+.bkc-stats-note{text-align:center;margin-block-start:12px}
+.bkc-sec,.bkc-final{padding-block:48px}
+.bkc-sec h2,.bkc-req-t{font-weight:700;margin-block-end:12px}
+.bkc-alt,.bkc-final{background:var(--sunk)}
+.bkc-mapbox{border-radius:12px;background:var(--raised);padding:8px}
+.bkc-map{display:block;width:100%;height:auto}
+.bkc-map-lb{font-size:20px;font-weight:600;fill:var(--text)}
+.bkc-car{margin-block-start:16px}
+.bkc-car-controls{display:flex;gap:12px;margin-block-end:8px}
+.bkc-car-btn,.bkc-m-x{display:grid;place-items:center;inline-size:44px;min-block-size:44px;border-radius:8px;border:1px solid var(--border-input);background:var(--raised);color:var(--link)}
+.bkc-track{display:flex;align-items:stretch;gap:12px;overflow-x:auto;padding:8px 6px 16px;overscroll-behavior-inline:contain}
+.bkc-tile{display:flex;flex:0 0 min(280px,85%);flex-direction:column;gap:12px;background:var(--raised);border:1px solid var(--border-input);border-radius:8px;padding:12px;text-align:start;min-inline-size:0}
+.bkc-tile-h,.bkc-tile-m{display:flex;align-items:center;gap:8px}
+.bkc-tile-ic{color:var(--secondary)}
+.bkc-tile-w{display:grid;color:var(--text-2);font-size:14px}
+.bkc-tile-w i,.bkc-tile-r em{font-style:normal}
+.bkc-tile-t{font-weight:600}
+.bkc-tile-r{display:grid;color:var(--text-2);font-size:14px}
+.bkc-tile-r em{font-weight:600;color:var(--text)}
+.bkc-tile-m{margin-block-start:auto;color:var(--link);font-weight:600}
+.bkc-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:12px;background:var(--dialog-overlay)}
+.bkc-m-p{display:flex;flex-direction:column;inline-size:min(100%,560px);max-block-size:calc(100dvh - 24px);border-radius:12px;background:var(--raised);box-shadow:var(--dialog-shadow);overflow:hidden}
+.bkc-m-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--sunk)}
+.bkc-m-ic{color:var(--secondary)}
+.bkc-m-bd{overflow-y:auto;padding:16px;overscroll-behavior:contain}
+.bkc-m-t{font-size:22px;font-weight:700}
+.bkc-m-facts,.bkc-m-areas{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.bkc-m-facts div,.bkc-m-areas span,.bkc-m-sec,.bkc-m-ex,.bkc-step{padding:12px;border-radius:8px;background:var(--sunk)}
+.bkc-m-facts dd{margin:0;font-weight:600}
+.bkc-m-areas span{font-size:14px}
+.bkc-m-sec,.bkc-m-ex,.bkc-m-story,.bkc-m-note,.bkc-m-q,.bkc-m-req{margin-block-start:12px}
+.bkc-m-sec h4,.bkc-m-ex h4,.bkc-m-q,.bkc-step h3{font-weight:700}
+.bkc-m-note,.bkc-req-s,.bkc-req-n{color:var(--text-2);font-size:14px}
+.bkc-req{max-inline-size:var(--layout-reading)}
+.bkc-req-f,.bkc-req-b{display:grid;gap:8px;margin-block:12px}
+.bkc-req-f label{display:grid;gap:4px;font-weight:600}
+.bkc-req-f input{inline-size:100%;padding-inline:12px}
+.bkc-svc{display:flex;align-items:center;gap:8px;min-block-size:48px;padding:8px 12px;background:var(--raised);border:1px solid var(--border-input);border-radius:8px;color:var(--link);font-weight:600}
+.bkc-svc svg{flex:none}
+.bkc-step{background:var(--raised)}
+.bkc-step-n{color:var(--secondary);font-weight:600}
+@media (hover:hover) and (pointer:fine){.bkc-cta:hover{background:var(--cta-hover)}.bkc-svc:hover,.bkc-tile:hover{background:var(--cta-2)}}
+@media (min-width:768px){.bkc-stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.bkc-offers,.bkc-method{grid-template-columns:repeat(3,minmax(0,1fr))}.bkc-req-f,.bkc-req-b{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
