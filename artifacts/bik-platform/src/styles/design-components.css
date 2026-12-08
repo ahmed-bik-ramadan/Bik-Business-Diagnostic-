@@ -95,3 +95,14 @@
 .r1-depth-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 20px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--raised); }
 .r1-depth-card--selected { box-shadow: inset 0 0 0 2px var(--cta); border-color: var(--cta); }
 .r1-choice[aria-pressed='true']:not(:has(svg))::after { content: '✓' / ''; color: var(--cta); }
+
+.r1-offer {
+  --focus: var(--offer-cta);
+  color: var(--offer-text);
+  background: var(--offer-bg);
+}
+.r1-offer-button { background: var(--offer-cta); color: var(--offer-on-cta); }
+@media (hover:hover) and (pointer:fine) {
+  .r1-offer .r1-offer-button:hover { background: color-mix(in srgb, var(--offer-cta) 85%, var(--offer-text)); }
+}
+.r1-axis + .r1-axis { min-inline-size: 0; }

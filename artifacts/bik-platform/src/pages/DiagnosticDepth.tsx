@@ -30,7 +30,7 @@ const DiagnosticDepth: React.FC = () => {
       {/* Progress Indicator */}
       <div className="max-w-4xl mx-auto w-full mb-8">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-[#64748B]">الخطوة التمهيدية</span>
+          <span className="text-sm font-medium text-[var(--text-2)]">الخطوة التمهيدية</span>
           <ProgressRing value={30} label="الخطوة التمهيدية" />
         </div>
       </div>
@@ -49,7 +49,7 @@ const DiagnosticDepth: React.FC = () => {
         {/* Header */}
         <div className="mb-10 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-text-dark mb-3 font-display">اختر عمق التشخيص</h1>
-          <p className="text-[#64748B] text-lg max-w-lg mx-auto">
+          <p className="text-[var(--text-2)] text-lg max-w-lg mx-auto">
             حدد مستوى التفاصيل والأدوات التي تريد استخدامها لفحص أداء شركتك
           </p>
         </div>
@@ -64,7 +64,7 @@ const DiagnosticDepth: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between mb-6">
-                <div className="bg-slate-100 p-3 rounded-xl text-slate-700">
+                <div className="bg-slate-100 p-3 rounded-lg text-slate-700">
                   <Zap size={28} className="text-luxury-accent fill-luxury-accent" />
                 </div>
                 {diagnosticDepth === 'quick' && (
@@ -113,7 +113,7 @@ const DiagnosticDepth: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between mb-6 mt-2 md:mt-0">
-                <div className="bg-luxury-accent/10 p-3 rounded-xl text-luxury-accent">
+                <div className="bg-luxury-accent/10 p-3 rounded-lg text-luxury-accent">
                   <Coins size={28} className="text-luxury-accent fill-luxury-accent" />
                 </div>
                 {diagnosticDepth === 'deep' && (

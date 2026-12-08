@@ -53,35 +53,35 @@ export default function ReviewPage() {
     navigate(reviewNextRoute(page));
   };
 
-  return <main className="min-h-[100dvh] bg-[#F4F1E9] text-[#0F172A] px-4 py-6 md:py-12" dir="rtl" lang="ar">
-    <div className="page-enter mx-auto max-w-3xl">
-      <button type="button" onClick={goBack} className="min-h-11 inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-[#526B7B]" data-testid="review-back">
+  return <main className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] py-6 md:py-12" dir="rtl" lang="ar">
+    <div className="r1-work">
+      <button type="button" onClick={goBack} className="min-h-11 inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-[var(--text-2)]" data-testid="review-back">
         <ArrowRight size={18} aria-hidden="true" />{copy.previous}
       </button>
-      <h1 className="mt-5 font-display text-3xl font-bold leading-relaxed md:text-4xl">{content.title}</h1>
-      <p className="mt-3 text-lg leading-8 text-[#68717A]">{content.subtitle}</p>
-      <div className="mt-6 space-y-4 rounded-[1.7rem] border border-[#C9A961]/30 bg-[#FBFAF6] p-6 md:p-8" data-testid="review-box">
+      <h1 className="mt-5 font-display font-bold">{content.title}</h1>
+      <p className="mt-3 text-lg leading-8 text-[var(--text-2)]">{content.subtitle}</p>
+      <div className="mt-6 space-y-4 rounded-[12px] bg-[var(--raised)] p-6 md:p-8" data-testid="review-box">
         {confirmed?.kind === 'custom'
           ? <p className="whitespace-pre-wrap break-words text-lg leading-8">{confirmed.text}</p>
           : <>
-            {content.mirror && <p className="text-base font-normal leading-6 text-[#0F172A]" data-testid="review-mirror-open">{content.mirror.opening}</p>}
+            {content.mirror && <p className="text-base font-normal leading-6 text-[var(--text)]" data-testid="review-mirror-open">{content.mirror.opening}</p>}
             {(content.inferredDestination ? [content.lines.join(' ')] : content.lines).map((line, index) =>
               <p key={index} className={`text-lg leading-8${page === 1 ? ' font-medium' : ''}`} data-testid="review-statement">{line}</p>)}
-            {content.mirror && <p className="text-base font-normal leading-6 text-[#0F172A]" data-testid="review-mirror-close">{content.mirror.closing}</p>}
+            {content.mirror && <p className="text-base font-normal leading-6 text-[var(--text)]" data-testid="review-mirror-close">{content.mirror.closing}</p>}
           </>}
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={() => advance('accepted')} className="min-h-11 rounded-xl bg-[#0F172A] px-6 py-3.5 font-bold text-white hover:bg-[#26354E]" data-testid="review-yes">{copy.yes}</button>
+        <button type="button" onClick={() => advance('accepted')} className="min-h-11 rounded-lg bg-[var(--cta)] px-6 py-3.5 font-bold text-white hover:bg-[var(--cta-hover)]" data-testid="review-yes">{copy.yes}</button>
         <button type="button" onClick={() => store.setField('review', { ...store.review, editing: { ...store.review.editing, [page]: true } })}
-          className="min-h-11 rounded-xl border-2 border-[#0F172A]/20 bg-[#FBFAF6] px-6 py-3.5 font-bold" aria-expanded={editing} aria-controls="review-editor" data-testid="review-other">{copy.other}</button>
+          className="min-h-11 rounded-lg border-2 border-[var(--border-input)] bg-[var(--raised)] px-6 py-3.5 font-bold" aria-expanded={editing} aria-controls="review-editor" data-testid="review-other">{copy.other}</button>
       </div>
       {editing && <form id="review-editor" className="mt-6" onSubmit={event => { event.preventDefault(); advance('custom'); }}>
         <label htmlFor="review-draft" className="block font-bold">{copy.editorLabel}</label>
-        <p className="mt-2 text-sm leading-7 text-[#68717A]" id="review-help">{copy.help}</p>
+        <p className="mt-2 text-sm leading-7 text-[var(--text-2)]" id="review-help">{copy.help}</p>
         <textarea ref={editor} id="review-draft" value={draft} maxLength={REVIEW_FREE_TEXT_LIMIT} aria-describedby="review-help"
           onChange={event => store.setField('review', { ...store.review, drafts: { ...store.review.drafts, [page]: event.target.value } })}
-          className="mt-3 block min-h-32 w-full rounded-xl border border-[#0F172A]/20 bg-[#FBFAF6] p-4 text-lg leading-8" data-testid="review-draft" />
-        <button type="submit" disabled={!draft.trim()} className="mt-3 min-h-11 w-full rounded-xl bg-[#0F172A] px-6 py-3.5 font-bold text-white disabled:opacity-50" data-testid="review-submit">{copy.submit}</button>
+          className="mt-3 block min-h-32 w-full rounded-lg border border-[var(--border-input)] bg-[var(--raised)] p-4 text-lg leading-8" data-testid="review-draft" />
+        <button type="submit" disabled={!draft.trim()} className="mt-3 min-h-11 w-full rounded-lg bg-[var(--cta)] px-6 py-3.5 font-bold text-white disabled:opacity-50" data-testid="review-submit">{copy.submit}</button>
       </form>}
     </div>
   </main>;

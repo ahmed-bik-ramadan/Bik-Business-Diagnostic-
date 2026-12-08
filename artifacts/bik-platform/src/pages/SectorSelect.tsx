@@ -105,7 +105,7 @@ const SectorSelect: React.FC = () => {
       {/* Progress Indicator */}
       <div className="max-w-4xl mx-auto w-full mb-8">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-[#64748B]">الخطوة 1 من 5</span>
+          <span className="text-sm font-medium text-[var(--text-2)]">الخطوة 1 من 5</span>
           <ProgressRing value={20} label="الخطوة 1 من 5" />
         </div>
       </div>
@@ -115,7 +115,7 @@ const SectorSelect: React.FC = () => {
         {/* Header */}
         <div className="mb-10 text-center md:text-right">
           <h1 className="text-3xl md:text-4xl font-bold text-text-dark mb-3 font-display">ما قطاع نشاطك؟</h1>
-          <p className="text-[#64748B] text-lg">اختر الأقرب لطبيعة عملك، أو ابحث بالاسم الشائع لمجالك</p>
+          <p className="text-[var(--text-2)] text-lg">اختر الأقرب لطبيعة عملك، أو ابحث بالاسم الشائع لمجالك</p>
         </div>
 
         {/* Search Input and Results */}
@@ -130,7 +130,7 @@ const SectorSelect: React.FC = () => {
               className="w-full py-3 ps-11 pe-14"
               dir="rtl"
             />
-            <div className="absolute start-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+            <div className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-3)]">
               <Search className="h-5 w-5" />
             </div>
             {searchQuery && (
@@ -163,7 +163,7 @@ const SectorSelect: React.FC = () => {
                         <span className="font-bold text-text-dark group-hover:text-luxury-accent transition-colors text-base">
                           {item.sectorL2}
                         </span>
-                        <span className="text-xs text-[#64748B] flex items-center gap-1">
+                        <span className="text-xs text-[var(--text-2)] flex items-center gap-1">
                           <span>في قطاع {item.sectorLabel}</span>
                         </span>
                       </div>
@@ -174,7 +174,7 @@ const SectorSelect: React.FC = () => {
                   ))
                 ) : (
                   <div role="status" className="p-5 text-[var(--text-2)]">
-                    <p className="font-bold mb-1 text-[#334155]">لم نجد نتائج تطابق «{searchQuery}»</p>
+                    <p className="font-bold mb-1 text-[var(--text-2)]">لم نجد نتائج تطابق «{searchQuery}»</p>
                     <p className="text-xs">جرّب البحث بكلمة أبسط، أو اختر من الأقسام المتاحة أدناه</p>
                   </div>
                 )}
@@ -212,7 +212,7 @@ const SectorSelect: React.FC = () => {
               transition={{ duration: 0.12 }}
               className="overflow-hidden"
             >
-              <div className="pt-4 border-t border-[#E2E8F0]">
+              <div className="pt-4 border-t border-[var(--border-input)]">
                 <h2 className="text-xl font-bold text-text-dark mb-6 inline-flex items-center gap-2 font-display">
                   حدّد نشاطك:
                 </h2>

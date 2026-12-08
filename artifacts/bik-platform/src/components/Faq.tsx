@@ -29,15 +29,15 @@ export default function Faq({ group }: { group: keyof typeof questions }) {
 
   return (
     <section dir="rtl" aria-labelledby={titleId}
-      className="rounded-[1.7rem] border border-[#0F172A]/10 bg-[#FBFAF6] p-5 text-[#0F172A] md:p-8">
+      className="rounded-[12px] bg-[var(--raised)] p-5 text-[var(--text)] md:p-8">
       <h2 id={titleId} className="font-display text-2xl font-bold">الأسئلة الشائعة</h2>
       <Accordion type="single" collapsible dir="rtl" className="mt-3">
         {questions[group].map(([question, answer]) => (
-          <AccordionItem key={question} value={question} className="border-[#0F172A]/10 last:border-b-0">
-            <AccordionTrigger className="min-h-12 gap-3 rounded-lg px-2 text-right text-base font-bold leading-7 focus-visible:outline-2 focus-visible:outline-[#92763D]">
+          <AccordionItem key={question} value={question} className="border-[var(--border)] last:border-b-0">
+            <AccordionTrigger className="min-h-12 gap-3 rounded-lg px-2 text-start text-base font-bold leading-7 ">
               {question}
             </AccordionTrigger>
-            <AccordionContent className="px-2 leading-7 text-[#26354E]">
+            <AccordionContent className="px-2 leading-7 text-[var(--text-2)]">
               <p>{answer}</p>
             </AccordionContent>
           </AccordionItem>

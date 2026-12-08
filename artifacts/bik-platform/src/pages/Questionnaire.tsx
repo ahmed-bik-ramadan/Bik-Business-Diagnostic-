@@ -355,7 +355,7 @@ const Questionnaire: React.FC = () => {
   if (!question) return null;
   if (waitingForSectorCopy) {
     if (sectorCopyLoad && 'error' in sectorCopyLoad) throw sectorCopyLoad.error;
-    return <main className="grid min-h-[100dvh] place-items-center bg-[#F4F1E9] text-[#0F172A]" dir="rtl" lang="ar"><p role="status">جارٍ تحميل صفحة BIK…</p></main>;
+    return <main className="grid min-h-[100dvh] place-items-center bg-[var(--bg)] text-[var(--text)]" dir="rtl" lang="ar"><p role="status">جارٍ تحميل صفحة BIK…</p></main>;
   }
   const displayQuestion = localizeQuestion(question, dialect, sectorCopy);
 
@@ -372,7 +372,7 @@ const Questionnaire: React.FC = () => {
             transition={{ duration: 0.3 }}
             className="fixed top-0 left-0 right-0 z-[9999] p-4 flex justify-center pointer-events-none"
           >
-            <div className="bg-white text-text-dark text-sm md:text-base px-6 py-4 rounded-xl shadow-lg max-w-2xl w-full text-center font-medium border-b-4 border-luxury-accent">
+            <div className="bg-white text-text-dark text-sm md:text-base px-6 py-4 rounded-lg max-w-2xl w-full text-center font-medium border-b-4 border-luxury-accent">
               <span role="status">{toast.text}</span>
             </div>
           </motion.div>
@@ -383,11 +383,11 @@ const Questionnaire: React.FC = () => {
       <div className="questionnaire-topbar bg-[var(--raised)] sticky top-0 z-40 py-3">
         <div className="r1-work">
           <div className="flex flex-wrap justify-between items-center gap-2">
-            <span className="text-sm font-semibold text-[#64748B]">{copy.stageLabel} <span className="text-luxury-accent">01</span></span>
+            <span className="text-sm font-semibold text-[var(--text-2)]">{copy.stageLabel} <span className="text-luxury-accent">01</span></span>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 text-xs text-slate-500" title={copy.chipHint}>
                 <span>{copy.chipLabel}</span>
-                <span className="rounded-md bg-[#F6F0DF] px-2 py-0.5 font-bold text-[#8B7135]" data-testid="questionnaire-dialect">{DIALECT_NAMES[dialect]}</span>
+                <span className="rounded-md bg-[var(--sunk)] px-2 py-0.5 font-bold text-[var(--text-2)]" data-testid="questionnaire-dialect">{DIALECT_NAMES[dialect]}</span>
               </div>
               <ProgressRing value={progressPct} label={`التقدم ${progressPct}% ${copy.completedSuffix}`} />
             </div>
@@ -398,7 +398,7 @@ const Questionnaire: React.FC = () => {
             </div>
 
             {diagnosticMessage && (
-              <div className="bg-amber-50 text-amber-900 border border-amber-200/60 px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 shadow-xs">
+              <div className="bg-amber-50 text-amber-900 border border-amber-200/60 px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 <span>{diagnosticMessage}</span>
               </div>
@@ -416,7 +416,7 @@ const Questionnaire: React.FC = () => {
       {/* Main Content */}
       <div className="r1-work mt-6 flex flex-col items-center">
         <div className="w-full max-w-[var(--layout-question)] flex items-center justify-between mb-4 px-1 text-xs text-slate-500">
-          <button type="button" onClick={goPrevious} disabled={isAdvancing} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50" data-testid="previous-question"><ArrowRight size={14} /> {copy.previous}</button>
+          <button type="button" onClick={goPrevious} disabled={isAdvancing} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-input)] bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50" data-testid="previous-question"><ArrowRight size={14} /> {copy.previous}</button>
           <span>{answeredCount + 1} {copy.questionOf}</span>
         </div>
         
@@ -429,7 +429,7 @@ const Questionnaire: React.FC = () => {
             transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.2, 0, 0, 1] }}
             className="questionnaire-card w-full max-w-[var(--layout-question)] bg-[var(--raised)] rounded-[12px] p-4 md:p-8"
           >
-            <span className="block text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">
+            <span className="block text-xs font-bold text-slate-400 mb-4 uppercase">
               السؤال {answeredCount + 1}
             </span>
             <h1 id="current-question" className="mb-6 text-[22px] leading-snug font-bold md:text-[26px]">
@@ -467,7 +467,7 @@ const Questionnaire: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       onClick={() => submitAnswer(currentValue)}
                       disabled={isAdvancing}
-                      className="w-full bg-luxury-accent text-white p-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
+                      className="w-full bg-luxury-accent text-white p-4 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
                     >
                       <span>متابعة</span>
                       <ArrowLeft size={18} />
@@ -492,7 +492,7 @@ const Questionnaire: React.FC = () => {
                     animate={{ opacity: 1 }}
                     onClick={() => submitAnswer(currentValue !== null ? currentValue : (question.min || 0))}
                     disabled={isAdvancing}
-                    className="w-full mt-10 bg-luxury-accent text-white p-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
+                    className="w-full mt-10 bg-luxury-accent text-white p-4 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
                   >
                     <span>متابعة</span>
                     <ArrowLeft size={18} />
@@ -515,7 +515,7 @@ const Questionnaire: React.FC = () => {
                         setCurrentValue(val);
                       }}
                       placeholder={displayQuestion.placeholder || "أدخل القيمة الرقمية…"}
-                      className="w-full border-2 border-slate-200 rounded-xl p-4 text-xl font-bold text-slate-900 focus:border-luxury-accent focus:outline-none pl-16 text-left dir-ltr"
+                      className="w-full border border-[var(--border-input)] rounded-lg p-4 text-xl font-bold text-slate-900 focus:border-luxury-accent  pl-16 text-left dir-ltr"
                       dir="ltr"
                     />
                     {displayQuestion.unit && (
@@ -535,7 +535,7 @@ const Questionnaire: React.FC = () => {
                             key={opt.value}
                             type="button"
                             onClick={() => handleSingleSelect(opt.value)}
-                            className={`w-full text-right p-3 rounded-xl border text-sm transition-colors flex justify-between items-center ${
+                            className={`w-full text-right p-3 rounded-lg border text-sm transition-colors flex justify-between items-center ${
                               currentValue === opt.value
                                 ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold'
                                 : 'border-slate-200 text-slate-700 hover:border-luxury-accent/30'
@@ -556,7 +556,7 @@ const Questionnaire: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       onClick={() => submitAnswer(currentValue)}
                       disabled={isAdvancing}
-                      className="w-full bg-luxury-accent text-white p-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
+                      className="w-full bg-luxury-accent text-white p-4 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
                     >
                       <span>تأكيد الرقم والمتابعة</span>
                       <ArrowLeft size={18} />
@@ -582,7 +582,7 @@ const Questionnaire: React.FC = () => {
                     value={currentValue || ''}
                     onChange={(e) => setCurrentValue(e.target.value)}
                     placeholder={displayQuestion.placeholder || "اكتب إجابتك هنا…"}
-                    className="w-full border-2 border-slate-200 rounded-xl p-4 min-h-[150px] focus:border-luxury-accent focus:outline-none resize-none text-lg text-text-dark"
+                    className="w-full border border-[var(--border-input)] rounded-lg p-4 min-h-[150px] focus:border-luxury-accent  resize-none text-lg text-text-dark"
                   />
                   
                   <AnimatePresence>
@@ -593,7 +593,7 @@ const Questionnaire: React.FC = () => {
                         exit={{ opacity: 0, y: 10 }}
                         onClick={() => submitAnswer(currentValue)}
                         disabled={isAdvancing}
-                        className="w-full mt-6 bg-luxury-accent text-white p-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
+                        className="w-full mt-6 bg-luxury-accent text-white p-4 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-luxury-accent-hover transition-colors cursor-pointer"
                       >
                         <span>متابعة</span>
                         <ArrowLeft size={18} />

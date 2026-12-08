@@ -23,7 +23,7 @@ function App() {
     <BrowserRouter>
       <div dir="rtl" lang="ar" className="min-h-screen font-arabic">
         <ErrorBoundary>
-          <Suspense fallback={<main className="grid min-h-[100dvh] place-items-center bg-[#F4F1E9] text-[#0F172A]" dir="rtl" lang="ar"><p role="status">جارٍ تحميل صفحة BIK…</p></main>}>
+          <Suspense fallback={<main className="grid min-h-[100dvh] place-items-center bg-[var(--bg)] text-[var(--text)]" dir="rtl" lang="ar"><p role="status">جارٍ تحميل صفحة BIK…</p></main>}>
             <Routes>
               <Route path="/" element={<Welcome />} />
               <Route path="/sector-select" element={<SectorSelect />} />

@@ -305,39 +305,39 @@ export default function ReportTransfer() {
   };
 
   return (
-    <main className="min-h-[100dvh] bg-[#F4F1E9] text-[#0F172A]" dir="rtl" lang="ar">
-      <header className="bg-[#0F172A] text-[#FBFAF6]">
+    <main className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]" dir="rtl" lang="ar">
+      <header className="bg-[var(--cta)] text-[var(--offer-text)]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
-          <span className="font-display text-xl font-bold">BIK <span className="text-[#C9A961]">/</span> إرسال التقرير</span>
-          <span className="text-xs text-[#FBFAF6]/65">أُكّد {currentIndex} من {parts.length}</span>
+          <span className="font-display text-xl font-bold">BIK <span className="text-[var(--link)]">/</span> إرسال التقرير</span>
+          <span className="text-xs text-[var(--offer-text)]">أُكّد {currentIndex} من {parts.length}</span>
         </div>
       </header>
-      <div className="page-enter mx-auto max-w-3xl px-4 py-9 md:px-8 md:py-14">
-        <button type="button" onClick={() => navigate('/lead-gate')} className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#526B7B] hover:text-[#0F172A]" data-testid="back-to-gate"><ArrowRight size={16} /> رجوع</button>
-        <p className="text-xs font-bold tracking-[.16em] text-[#8B7135]">الخطوة الأخيرة قبل فتح تحليلك</p>
+      <div className="r1-work px-4 py-9 md:px-8 md:py-14">
+        <button type="button" onClick={() => navigate('/lead-gate')} className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--text-2)] hover:text-[var(--text)]" data-testid="back-to-gate"><ArrowRight size={16} /> رجوع</button>
+        <p className="text-xs font-bold text-[var(--text-2)]">الخطوة الأخيرة قبل فتح تحليلك</p>
         <h1 className="mt-3 font-display text-3xl font-bold md:text-4xl">تقريرك جاهز للإرسال إلى أ/ أحمد</h1>
-        <p className="mt-4 max-w-2xl leading-8 text-[#68717A]">حين تؤكد إرسال الأجزاء ({parts.length}) يُفتح لك التحليل الكامل هنا على المنصة. هذا تأكيد منك، وليس إشعار استلام من واتساب أو المستشار. يمكنك الرجوع إلى الرسائل التي أرسلتها في محادثتكما، وكل جزء يخرج من جهازك جاهزاً للإرسال بلا نسخ ولا لصق.</p>
+        <p className="mt-4 max-w-2xl leading-8 text-[var(--text-2)]">حين تؤكد إرسال الأجزاء ({parts.length}) يُفتح لك التحليل الكامل هنا على المنصة. هذا تأكيد منك، وليس إشعار استلام من واتساب أو المستشار. يمكنك الرجوع إلى الرسائل التي أرسلتها في محادثتكما، وكل جزء يخرج من جهازك جاهزاً للإرسال بلا نسخ ولا لصق.</p>
 
-        {isComplete ? <section className="mt-8 rounded-[1.7rem] border border-[#C9A961]/50 bg-[#FBFAF6] p-6 shadow-[0_20px_70px_rgba(15,23,42,.08)]" data-testid="transfer-complete">
+        {isComplete ? <section className="mt-8 rounded-[12px] bg-[var(--raised)] p-6" data-testid="transfer-complete">
           <div className="flex items-start gap-3">
-            <Check className="mt-1 text-[#92763D]" size={24} />
+            <Check className="mt-1 text-[var(--text-2)]" size={24} />
             <div>
               <h2 className="font-display text-2xl font-bold">اكتمل تأكيد إرسال أجزاء التقرير</h2>
-              <p className="mt-2 text-sm leading-7 text-[#526B7B]">أكدت إرسال أجزاء التقرير إلى أ/ أحمد في محادثتكما. يمكنك الرجوع إلى الرسائل التي أرسلتها على واتساب، وفتح التحليل الكامل الآن.</p>
-              <button type="button" onClick={() => navigate('/report')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-6 py-3.5 font-bold text-white hover:bg-[#26354E]" data-testid="open-full-analysis">
+              <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">أكدت إرسال أجزاء التقرير إلى أ/ أحمد في محادثتكما. يمكنك الرجوع إلى الرسائل التي أرسلتها على واتساب، وفتح التحليل الكامل الآن.</p>
+              <button type="button" onClick={() => navigate('/report')} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[var(--cta)] px-6 py-3.5 font-bold text-white hover:bg-[var(--cta-hover)]" data-testid="open-full-analysis">
                 فتح التحليل الكامل <ArrowUpRight size={18} />
               </button>
-              <button type="button" onClick={() => navigate('/consultant')} className="mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-[#0F172A]/20 px-6 py-3.5 font-bold text-[#0F172A] hover:bg-white sm:ms-3" data-testid="complete-consultant-link">من الذي سيقرأ تقريرك؟ تعرّف على أ/ أحمد</button>
+              <button type="button" onClick={() => navigate('/consultant')} className="mt-5 inline-flex items-center gap-2 rounded-lg border-2 border-[var(--border-input)] px-6 py-3.5 font-bold text-[var(--text)] hover:bg-white sm:ms-3" data-testid="complete-consultant-link">من الذي سيقرأ تقريرك؟ تعرّف على أ/ أحمد</button>
             </div>
           </div>
-        </section> : partsResult.error ? <p className="mt-8 rounded-xl border border-red-300 bg-white p-5 text-sm leading-7 text-red-800" role="alert">تعذر تقسيم التقرير بأمان. توجد جملة أطول من حد الرسالة الآمن؛ أعد إنشاء التقرير أو تواصل مع الدعم.</p> : progress && selectedPart ? <section className="mt-8 overflow-hidden rounded-[1.7rem] border border-[#0F172A]/10 bg-[#FBFAF6] shadow-[0_20px_70px_rgba(15,23,42,.08)]" data-testid="transfer-part">
-          <div className="flex items-center justify-between border-b border-[#0F172A]/10 bg-[#F8F5EC] px-5 py-4">
-            <div><p className="text-xs text-[#68717A]">الجزء المحدد</p><h2 className="mt-1 font-bold">الجزء {selectedIndex + 1} من {parts.length}</h2></div>
+        </section> : partsResult.error ? <p className="mt-8 rounded-lg border border-[var(--st-critical)] bg-white p-5 text-sm leading-7 text-[var(--text)]" role="alert">تعذر تقسيم التقرير بأمان. توجد جملة أطول من حد الرسالة الآمن؛ أعد إنشاء التقرير أو تواصل مع الدعم.</p> : progress && selectedPart ? <section className="mt-8 overflow-hidden rounded-[12px] bg-[var(--raised)]" data-testid="transfer-part">
+          <div className="flex items-center justify-between border-b border-[var(--border-input)] bg-[var(--raised)] px-5 py-4">
+            <div><p className="text-sm text-[var(--text-2)]">الجزء المحدد</p><h2 className="mt-1 font-bold">الجزء {selectedIndex + 1} من {parts.length}</h2></div>
             <bdi dir="ltr" className="text-sm text-[var(--text-2)]">{currentIndex}/{parts.length}</bdi>
           </div>
           <div className="p-5 md:p-7">
             <div className="mb-5">
-              <div className="flex items-center justify-between text-xs font-bold text-[#526B7B]">
+              <div className="flex items-center justify-between text-xs font-bold text-[var(--text-2)]">
                 <span>تقدم الإرسال</span><span>{currentIndex} من {parts.length}</span>
               </div>
               <progress className="sr-only" value={currentIndex} max={parts.length} aria-label="تقدم إرسال أجزاء التقرير" data-testid="transfer-progress" />
@@ -351,26 +351,26 @@ export default function ReportTransfer() {
                     type="button"
                     disabled={!available}
                     onClick={() => { setSelectedIndex(index); setNotice(''); setError(''); }}
-                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs ${selectedIndex === index ? 'border-[#C9A961] bg-[#F6F0DF]' : 'border-[#0F172A]/10 bg-white'} disabled:cursor-not-allowed disabled:opacity-50`}
+                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs ${selectedIndex === index ? 'border-[var(--border-input)] bg-[var(--sunk)]' : 'border-[var(--border-input)] bg-white'} disabled:cursor-not-allowed disabled:opacity-50`}
                     data-testid={`part-status-${index + 1}`}
                     aria-current={selectedIndex === index ? 'step' : undefined}
                   >
                     <span>الجزء {index + 1} من {parts.length}</span>
-                    <span className={sent ? 'font-bold text-emerald-700' : 'text-[#68717A]'}>{sent ? 'تم التأكيد · إعادة الإرسال' : index === currentIndex ? 'بانتظار الإرسال' : 'بانتظار الجزء السابق'}</span>
+                    <span className={sent ? 'font-bold text-[var(--text)]' : 'text-[var(--text-2)]'}>{sent ? 'تم التأكيد · إعادة الإرسال' : index === currentIndex ? 'بانتظار الإرسال' : 'بانتظار الجزء السابق'}</span>
                   </button>
                 </li>;
               })}
             </ol>
-            <p className="text-sm leading-7 text-[#26354E]" aria-label={`نص ${selectedPart.label}`}>يُفتح واتساب ومعه نص الجزء {selectedIndex + 1} جاهزاً للإرسال. لا حاجة إلى نسخ أو لصق: اضغط إرسال فقط.</p>
+            <p className="text-sm leading-7 text-[var(--text-2)]" aria-label={`نص ${selectedPart.label}`}>يُفتح واتساب ومعه نص الجزء {selectedIndex + 1} جاهزاً للإرسال. لا حاجة إلى نسخ أو لصق: اضغط إرسال فقط.</p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3.5 font-bold text-white hover:bg-[#26354E] disabled:cursor-not-allowed disabled:opacity-50" data-testid="open-whatsapp">
+              <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--cta)] px-5 py-3.5 font-bold text-white hover:bg-[var(--cta-hover)] disabled:cursor-not-allowed disabled:opacity-50" data-testid="open-whatsapp">
                 {selectedPart.status === 'sent' ? 'أعد فتح واتساب لهذا الجزء' : `افتح واتساب وأرسل الجزء ${selectedIndex + 1}`} <ArrowUpRight size={18} />
               </button>
-              <button type="button" onClick={acknowledgeCurrent} disabled={!canConfirmSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#0F172A]/20 px-5 py-3.5 font-bold text-[#0F172A] hover:bg-[#F4F1E9] disabled:cursor-not-allowed disabled:opacity-45" data-testid="acknowledge-part" aria-busy={confirming}>
+              <button type="button" onClick={acknowledgeCurrent} disabled={!canConfirmSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[var(--border-input)] px-5 py-3.5 font-bold text-[var(--text)] hover:bg-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-45" data-testid="acknowledge-part" aria-busy={confirming}>
                 <Check size={17} /> {confirming ? 'جارٍ حفظ التأكيد…' : selectedPart.status === 'sent' ? 'تم تأكيد هذا الجزء' : secondsLeft !== null && secondsLeft > 0 ? `أؤكد أنني أرسلت هذا الجزء (بعد ${secondsLeft} ث)` : 'أؤكد أنني أرسلت هذا الجزء'}
               </button>
             </div>
-            {popupBlocked && <div className="mt-4 rounded-xl border border-[#8A3F32]/40 bg-[#F9F1EE] p-5 text-sm leading-7 text-[#8A3F32]" role="alert" data-testid="popup-blocked">
+            {popupBlocked && <div className="mt-4 rounded-lg border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="popup-blocked">
               <p className="font-bold">لم يُفتح واتساب: متصفحك يمنع النوافذ المنبثقة لهذا الموقع.</p>
               <p className="mt-2">نص الجزء يسير داخل رابط واتساب نفسه، فلا نسخ ولا لصق: يكفي أن تُتيح النافذة ثم تعيد المحاولة.</p>
               <ol className="mt-2 list-decimal space-y-1 ps-5">
@@ -378,24 +378,24 @@ export default function ReportTransfer() {
                 <li>اسمح بالنوافذ المنبثقة (Pop-ups) لموقع BIK.</li>
                 <li>اضغط «افتح واتساب» مرة أخرى من هذا الصف.</li>
               </ol>
-              <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#8A3F32]/40 px-4 py-2 font-bold text-[#8A3F32] hover:bg-[#F9F1EE] disabled:cursor-not-allowed disabled:opacity-50" data-testid="popup-blocked-retry">
+              <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--st-critical)] px-4 py-2 font-bold text-[var(--text)] hover:bg-[var(--st-critical-bg)] disabled:cursor-not-allowed disabled:opacity-50" data-testid="popup-blocked-retry">
                 <ArrowUpRight size={16} /> أعدت الإتاحة؛ افتح واتساب الآن
               </button>
             </div>}
-            {offlineBlocked && <div className="mt-4 rounded-xl border border-[#8A3F32]/40 bg-[#F9F1EE] p-5 text-sm leading-7 text-[#8A3F32]" role="alert" data-testid="offline-blocked">
+            {offlineBlocked && <div className="mt-4 rounded-lg border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="offline-blocked">
               <p className="font-bold">لا يوجد اتصال بالإنترنت على هذا الجهاز، ولم يُفتح واتساب.</p>
               <p className="mt-2">لم يُحتسب أي جزء ولم يُسجَّل أي إرسال. تفقّد اتصالك (شبكة أو بيانات الهاتف) ثم أعد المحاولة من هذا الصف.</p>
-              <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#8A3F32]/40 px-4 py-2 font-bold text-[#8A3F32] hover:bg-[#F9F1EE] disabled:cursor-not-allowed disabled:opacity-50" data-testid="offline-retry">
+              <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--st-critical)] px-4 py-2 font-bold text-[var(--text)] hover:bg-[var(--st-critical-bg)] disabled:cursor-not-allowed disabled:opacity-50" data-testid="offline-retry">
                 <ArrowUpRight size={16} /> عاد الاتصال؛ افتح واتساب الآن
               </button>
             </div>}
-            {notice && <p className="mt-4 text-sm leading-7 text-[#526B7B]" role="status">{notice}</p>}
-            {error && <p className="mt-4 text-sm leading-7 text-[#8A3F32]" role="alert">{error}</p>}
+            {notice && <p className="mt-4 text-sm leading-7 text-[var(--text-2)]" role="status">{notice}</p>}
+            {error && <p className="mt-4 text-sm leading-7 text-[var(--text)]" role="alert">{error}</p>}
           </div>
-        </section> : storageBlocked ? <div className="mt-8 rounded-2xl border border-[#8A3F32]/40 bg-[#F9F1EE] p-5 text-sm leading-7 text-[#8A3F32]" role="alert" data-testid="storage-blocked">تخزين الجلسة (sessionStorage) معطّل في هذا المتصفح، وتعذّر استعادة تقريرك أو حفظ تقدم الإرسال بسببه. فعّل تخزين الجلسة لهذا الموقع من إعدادات المتصفح ثم أعد تحميل الصفحة لإكمال الإرسال.</div> : storageWriteBlocked ? <div className="mt-8 rounded-2xl border border-[#8A3F32]/40 bg-[#F9F1EE] p-5 text-sm leading-7 text-[#8A3F32]" role="alert" data-testid="storage-write-blocked">تخزين الجلسة في متصفحك يرفض الحفظ (مساحة ممتلئة أو إعداد يمنع الكتابة)، فلا يمكن حفظ تقدم الإرسال على هذا الجهاز. أفرغ مساحة المتصفح لهذا الموقع أو فعّل تخزين الجلسة ثم أعد تحميل الصفحة.</div> : error ? <div className="mt-8 rounded-2xl border border-[#8A3F32]/40 bg-[#F9F1EE] p-5 text-sm leading-7 text-[#8A3F32]" role="alert">{error}</div> : <div className="mt-8 rounded-2xl border border-[#C9A961]/40 bg-[#F6F0DF] p-5" role="status">لا يوجد نص تقرير متاح لهذه الجلسة. ارجع إلى الخطوة السابقة أو أعد إنشاء التحليل.</div>}
+        </section> : storageBlocked ? <div className="mt-8 rounded-[12px] border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="storage-blocked">تخزين الجلسة (sessionStorage) معطّل في هذا المتصفح، وتعذّر استعادة تقريرك أو حفظ تقدم الإرسال بسببه. فعّل تخزين الجلسة لهذا الموقع من إعدادات المتصفح ثم أعد تحميل الصفحة لإكمال الإرسال.</div> : storageWriteBlocked ? <div className="mt-8 rounded-[12px] border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="storage-write-blocked">تخزين الجلسة في متصفحك يرفض الحفظ (مساحة ممتلئة أو إعداد يمنع الكتابة)، فلا يمكن حفظ تقدم الإرسال على هذا الجهاز. أفرغ مساحة المتصفح لهذا الموقع أو فعّل تخزين الجلسة ثم أعد تحميل الصفحة.</div> : error ? <div className="mt-8 rounded-[12px] border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert">{error}</div> : <div className="mt-8 rounded-lg bg-[var(--sunk)] p-5" role="status">لا يوجد نص تقرير متاح لهذه الجلسة. ارجع إلى الخطوة السابقة أو أعد إنشاء التحليل.</div>}
 
-        <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#0F172A]/10 bg-white/60 p-4 text-xs leading-6 text-[#68717A]">
-          <LockKeyhole size={16} className="mt-1 shrink-0 text-[#92763D]" />
+        <div className="mt-6 flex items-start gap-3 rounded-lg border border-[var(--border-input)] bg-white/60 p-4 text-xs leading-6 text-[var(--text-2)]">
+          <LockKeyhole size={16} className="mt-1 shrink-0 text-[var(--text-2)]" />
           <p>BIK لا يرسل شيئاً بدلاً عنك، والإرسال يتم من حسابك في واتساب. لا نحفظ التقرير ولا بياناتك على خادم.</p>
         </div>
       </div>

@@ -115,7 +115,7 @@ const CompanyIntake: React.FC = () => {
       <div className="bg-white border-b border-slate-200 sticky top-0 z-50 p-4">
         <div className="max-w-3xl mx-auto w-full">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium text-[#64748B]">الخطوة 2 من 5</span>
+            <span className="text-sm font-medium text-[var(--text-2)]">الخطوة 2 من 5</span>
             <ProgressRing value={40} label="الخطوة 2 من 5" />
           </div>
         </div>
@@ -132,38 +132,38 @@ const CompanyIntake: React.FC = () => {
               <span>3 دقائق</span>
             </div>
           </div>
-          <p className="text-[#64748B]">هذه المعلومات تُخصِّص التشخيص لواقعك تحديداً</p>
+          <p className="text-[var(--text-2)]">هذه المعلومات تُخصِّص التشخيص لواقعك تحديداً</p>
         </div>
 
         <div className="space-y-8">
 
           {/* SECTION A — Identity */}
-          <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <section className="bg-white rounded-[12px] border border-[var(--border-input)] p-6">
             <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">القسم 1: الهوية الأساسية</h2>
-            <p className="text-xs font-bold text-[#146B4F]">لماذا نسأل</p>
+            <p className="text-xs font-bold text-[var(--text-2)]">لماذا نسأل</p>
             <p className="text-sm leading-7 text-slate-500 mb-5">بيانات هذا القسم تصف لمن نتحدث، وتساعد على أن يُقرأ تقريرك بعين نشاطك أنت، لا بعين نشاط عام.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="intake-firstName" className="block text-sm font-medium text-text-dark mb-1">اسمك الأول <span className="text-red-500">*</span></label>
+                <label htmlFor="intake-firstName" className="block text-sm font-medium text-text-dark mb-1">اسمك الأول <span className="text-[var(--st-critical)]">*</span></label>
                 <input id="intake-firstName" 
                   type="text" 
                   value={form.firstName} 
                   onChange={(e) => updateForm('firstName', e.target.value)}
                   placeholder="اسمك" 
-                  className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none transition-colors text-text-dark"
+                  className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  transition-colors text-text-dark"
                 />
               </div>
               <div>
-                <label htmlFor="intake-companyName" className="block text-sm font-medium text-text-dark mb-1">اسم شركتك أو نشاطك <span className="text-red-500">*</span></label>
+                <label htmlFor="intake-companyName" className="block text-sm font-medium text-text-dark mb-1">اسم شركتك أو نشاطك <span className="text-[var(--st-critical)]">*</span></label>
                 <input id="intake-companyName" 
                   type="text" 
                   value={form.companyName} 
                   onChange={(e) => updateForm('companyName', e.target.value)}
-                  className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none transition-colors text-text-dark"
+                  className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  transition-colors text-text-dark"
                 />
               </div>
               <div>
-                <label htmlFor="intake-country" className="block text-sm font-medium text-text-dark mb-1">الدولة <span className="text-red-500">*</span></label>
+                <label htmlFor="intake-country" className="block text-sm font-medium text-text-dark mb-1">الدولة <span className="text-[var(--st-critical)]">*</span></label>
                 <select
                   id="intake-country"
                   value={form.country}
@@ -171,7 +171,7 @@ const CompanyIntake: React.FC = () => {
                     const country = event.currentTarget.value;
                     setForm(previous => previous.country === country ? previous : { ...previous, country, city: '' });
                   }}
-                  className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none transition-colors bg-white text-text-dark"
+                  className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  transition-colors bg-white text-text-dark"
                 >
                   <option value="">اختر الدولة…</option>
                   {[
@@ -183,13 +183,13 @@ const CompanyIntake: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label htmlFor="intake-city" className="block text-sm font-medium text-text-dark mb-1">{division?.label ?? 'المدينة'} <span className="text-red-500">*</span></label>
+                <label htmlFor="intake-city" className="block text-sm font-medium text-text-dark mb-1">{division?.label ?? 'المدينة'} <span className="text-[var(--st-critical)]">*</span></label>
                 {division ? (
                   <select
                     id="intake-city"
                     value={form.city}
                     onChange={event => updateForm('city', event.currentTarget.value)}
-                    className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none transition-colors bg-white text-text-dark"
+                    className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  transition-colors bg-white text-text-dark"
                   >
                     <option value="">اختر…</option>
                     {division.items.map(item => <option key={item} value={item}>{item}</option>)}
@@ -201,7 +201,7 @@ const CompanyIntake: React.FC = () => {
                     type="text"
                     value={form.city}
                     onChange={event => updateForm('city', event.currentTarget.value)}
-                    className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none transition-colors text-text-dark"
+                    className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  transition-colors text-text-dark"
                   />
                 )}
               </div>
@@ -213,14 +213,14 @@ const CompanyIntake: React.FC = () => {
             {isSectionAValid && (
               <motion.section 
                 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
-                className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
+                className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('history.heading')}</h2>
-                <p className="text-xs font-bold text-[#146B4F]">{copy.text('history.whyHeading')}</p>
+                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('history.whyHeading')}</p>
                 <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('history.why')}</p>
                 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.companyAge')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.companyAge')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {copy.options('companyAge').map(({ value, label }) => (
                       <button 
@@ -236,7 +236,7 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.founderExperience')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.founderExperience')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {copy.options('founderExperience').map(({ value, label }) => (
                       <button 
@@ -252,7 +252,7 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.businessMotivation')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.businessMotivation')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="flex flex-wrap gap-2">
                     {copy.options('businessMotivation').map(({ value, label }) => (
                       <button 
@@ -275,14 +275,14 @@ const CompanyIntake: React.FC = () => {
             {isSectionBValid && (
               <motion.section 
                 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
-                className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
+                className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('planning.heading')}</h2>
-                <p className="text-xs font-bold text-[#146B4F]">{copy.text('planning.whyHeading')}</p>
+                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('planning.whyHeading')}</p>
                 <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('planning.why')}</p>
                 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('planning.modelsApplied')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('planning.modelsApplied')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {copy.options('modelsApplied').map(({ value, label }) => (
                       <button 
@@ -297,7 +297,7 @@ const CompanyIntake: React.FC = () => {
                     <button 
                       type="button"
                       onClick={() => toggleMultiSelect('modelsApplied', noModel.value)}
-                      className={`text-right p-3 rounded-xl border-2 text-sm font-medium transition-colors md:col-span-2 cursor-pointer ${form.modelsApplied.includes(noModel.value) ? 'border-slate-400 bg-slate-50 text-slate-700 font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                      className={`text-right p-3 rounded-lg border-2 text-sm font-medium transition-colors md:col-span-2 cursor-pointer ${form.modelsApplied.includes(noModel.value) ? 'border-slate-400 bg-slate-50 text-slate-700 font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
                     >
                       {noModel.label}
                     </button>
@@ -324,14 +324,14 @@ const CompanyIntake: React.FC = () => {
             {isSectionCValid && (
               <motion.section 
                 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
-                className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
+                className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('finance.heading')}</h2>
-                <p className="text-xs font-bold text-[#146B4F]">{copy.text('finance.whyHeading')}</p>
+                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('finance.whyHeading')}</p>
                 <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('finance.why')}</p>
                 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.breakEven')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.breakEven')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="flex gap-3">
                     {copy.options('breakEven').map(({ value, label }) => (
                       <button 
@@ -348,7 +348,7 @@ const CompanyIntake: React.FC = () => {
 
                 {form.breakEven === 'نعم' && (
                   <motion.div initial={false} animate={{ opacity: 1 }} className="mb-6">
-                    <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.breakEvenTime')} <span className="text-red-500">*</span></label>
+                    <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.breakEvenTime')} <span className="text-[var(--st-critical)]">*</span></label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                        {copy.options('breakEvenTime').map(({ value, label }) => (
                         <button 
@@ -365,7 +365,7 @@ const CompanyIntake: React.FC = () => {
                 )}
 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.roi')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.roi')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                     {copy.options('roi').map(({ value, label }) => (
                       <button 
@@ -381,7 +381,7 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.hasDebt')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.hasDebt')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="flex gap-3">
                     {copy.options('hasDebt').map(({ value, label }) => (
                       <button 
@@ -397,9 +397,9 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 {form.hasDebt === 'نعم' && (
-                  <motion.div initial={false} animate={{ opacity: 1 }} className="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                  <motion.div initial={false} animate={{ opacity: 1 }} className="mb-6 p-4 bg-slate-50 rounded-lg border border-[var(--border-input)] space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.debtDuration')} <span className="text-red-500">*</span></label>
+                      <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.debtDuration')} <span className="text-[var(--st-critical)]">*</span></label>
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                          {copy.options('debtDuration').map(({ value, label }) => (
                           <button 
@@ -435,23 +435,23 @@ const CompanyIntake: React.FC = () => {
             {isSectionDValid && (
               <motion.section 
                 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
-                className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"
+                className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('market.heading')}</h2>
-                <p className="text-xs font-bold text-[#146B4F]">{copy.text('market.whyHeading')}</p>
+                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('market.whyHeading')}</p>
                 <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('market.why')}</p>
                 
                 <div className="mb-6">
                   <label className="block text-sm font-medium text-text-dark mb-3">{copy.text('market.competitors')}</label>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" placeholder={copy.text('market.competitor.first')} value={form.comp1} onChange={(e) => updateForm('comp1', e.target.value)} className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none text-text-dark" />
-                    <input type="text" placeholder={copy.text('market.competitor.second')} value={form.comp2} onChange={(e) => updateForm('comp2', e.target.value)} className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none text-text-dark" />
-                    <input type="text" placeholder={copy.text('market.competitor.third')} value={form.comp3} onChange={(e) => updateForm('comp3', e.target.value)} className="w-full border-2 border-slate-200 rounded-xl p-3 focus:border-luxury-accent focus:outline-none text-text-dark" />
+                    <input type="text" placeholder={copy.text('market.competitor.first')} value={form.comp1} onChange={(e) => updateForm('comp1', e.target.value)} className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  text-text-dark" />
+                    <input type="text" placeholder={copy.text('market.competitor.second')} value={form.comp2} onChange={(e) => updateForm('comp2', e.target.value)} className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  text-text-dark" />
+                    <input type="text" placeholder={copy.text('market.competitor.third')} value={form.comp3} onChange={(e) => updateForm('comp3', e.target.value)} className="w-full border border-[var(--border-input)] rounded-lg p-3 focus:border-luxury-accent  text-text-dark" />
                   </div>
                 </div>
 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-text-dark mb-3">{copy.text('market.differentiators')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-3">{copy.text('market.differentiators')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="flex flex-wrap gap-2">
                     {copy.options('differentiators').map(({ value, label }) => (
                       <button 
@@ -474,7 +474,7 @@ const CompanyIntake: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-text-dark mb-3">{copy.text('market.geographicScope')} <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-text-dark mb-3">{copy.text('market.geographicScope')} <span className="text-[var(--st-critical)]">*</span></label>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
                     {copy.options('geographicScope').map(({ value, label }) => (
                       <button 
@@ -498,8 +498,8 @@ const CompanyIntake: React.FC = () => {
               type="button"
               onClick={handleSubmit}
               disabled={!isSectionEValid} aria-describedby={!isSectionEValid ? "intake-incomplete" : undefined}
-              className={`w-full py-4 rounded-xl text-lg font-bold transition-all shadow-md
-                ${isSectionEValid ? 'bg-luxury-accent text-white hover:bg-luxury-accent-hover cursor-pointer hover:shadow-lg' : 'bg-slate-300 text-slate-500 cursor-not-allowed'}
+              className={`w-full py-4 rounded-lg text-lg font-bold transition-all
+                ${isSectionEValid ? 'bg-luxury-accent text-white hover:bg-luxury-accent-hover cursor-pointer' : 'bg-slate-300 text-slate-500 cursor-not-allowed'}
               `}
             >
               {copy.text('form.submit')}
