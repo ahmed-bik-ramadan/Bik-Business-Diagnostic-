@@ -212,9 +212,8 @@ async function verifyOfferCards(page: Page, inReport: boolean) {
       button: getComputedStyle(el).backgroundColor,
       text: getComputedStyle(el).color
     }));
-    assert.equal(appearance.card, index === 0 ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)');
-    if (index === 0) assert.equal(appearance.button, 'rgb(187, 247, 208)');
-    else assert.equal(appearance.button, 'rgb(15, 23, 42)');
+    assert.equal(appearance.card, 'rgb(25, 25, 112)', 'all paid cards use the Palette A offer surface');
+    assert.equal(appearance.button, 'rgb(205, 181, 138)', 'the button uses the Palette A gold');
     assert.ok(contrastRatio(appearance.card, appearance.button) >= 4.5);
     assert.ok(contrastRatio(appearance.button, appearance.text) >= 4.5);
 
