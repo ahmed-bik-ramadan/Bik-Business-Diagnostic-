@@ -8,6 +8,7 @@ import { buildWhatsAppDossierText } from '../src/services/dualLayerReport';
 import { computeSectorBlindSpots, legacySectorLossTotal } from '../src/services/blindSpotCalculator';
 import { buildWhatsAppReportParts } from '../src/services/reportTextDelivery';
 import { dialectForCountry, reviewCopy } from '../src/services/dialect';
+import { DIAGNOSTIC_DIMENSIONS } from '../src/services/deterministicScoring';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -60,6 +61,8 @@ function component(file: string, additions: Record<string, unknown> = {}) {
     'lucide-react': new Proxy({}, { get: (_target, key) => String(key) }),
     'react-router-dom': { useNavigate: () => (route: string) => routes.push(route), Link: 'a' },
     '../components/Faq': { __esModule: true, default: 'faq' },
+    '../components/design/GlassIcon': { GlassIcon: 'glass-icon', axisIcons: [] },
+    '../services/deterministicScoring': { DIAGNOSTIC_DIMENSIONS },
     '../copy/platformCopy': { platformCopy, formatPlatformCopy },
     '../store/diagnosticStore': { useDiagnosticStore: hookedStore },
     '../services/api': api,
@@ -75,6 +78,7 @@ function component(file: string, additions: Record<string, unknown> = {}) {
   return module.exports.default as () => Element;
 }
 const Welcome = component('src/pages/Welcome.tsx');
+assert.match(readFileSync('src/styles/design-components.css', 'utf8'), /\.r1-home-action\s*\{[^}]*min-block-size:\s*56px/);
 store.getState().reset();
 assert.equal(store.getState().startMode, 'analysis', 'a fresh session defaults to analysis');
 for (const mode of ['analysis', 'crisis'] as const) {
@@ -86,7 +90,7 @@ for (const mode of ['analysis', 'crisis'] as const) {
   const tree = Welcome();
   const cards = elements(tree).filter(node => ['start-analysis', 'start-crisis'].includes(node.props['data-testid']));
   assert.equal(cards.length, 2, 'both cards are rendered');
-  for (const card of cards) assert.ok(card.type === 'button' && card.props.className.includes('min-h-14'), 'each whole card is a button at least 56px high');
+  for (const card of cards) assert.ok(card.type === 'button' && card.props.className.includes('r1-home-action'), 'each whole card is a button at least 56px high');
   const card = cards.find(node => node.props['data-testid'] === `start-${mode}`)!;
   assert.ok(text(card).includes(platformCopy[`start.${mode}.title`]), 'the approved card title is rendered');
   assert.ok(text(card).includes(platformCopy[`start.${mode}.body`]), 'the approved card body is rendered');

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { WaveSlider } from '../components/design/WaveSlider';
 import { ProgressRing } from '../components/design/ScoreRing';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
 import { trackEvent, saveProgress } from '../services/supabase';
@@ -13,6 +13,7 @@ import adminDivisions from '../data/adminDivisions.json';
 
 const CompanyIntake: React.FC = () => {
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
   const { sessionId, companyName, setField, intakeAnswers = {} } = useDiagnosticStore();
 
   const [form, setForm] = useState({
@@ -212,7 +213,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionAValid && (
               <motion.section 
-                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.12 }}
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('history.heading')}</h2>
@@ -274,7 +275,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionBValid && (
               <motion.section 
-                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.12 }}
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('planning.heading')}</h2>
@@ -297,7 +298,7 @@ const CompanyIntake: React.FC = () => {
                     <button 
                       type="button"
                       onClick={() => toggleMultiSelect('modelsApplied', noModel.value)}
-                      className={`text-right p-3 rounded-lg border-2 text-sm font-medium transition-colors md:col-span-2 cursor-pointer ${form.modelsApplied.includes(noModel.value) ? 'border-slate-400 bg-slate-50 text-slate-700 font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                      className={`text-start p-3 rounded-lg border-2 text-sm font-medium transition-colors md:col-span-2 cursor-pointer ${form.modelsApplied.includes(noModel.value) ? 'border-slate-400 bg-slate-50 text-slate-700 font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
                     >
                       {noModel.label}
                     </button>
@@ -323,7 +324,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionCValid && (
               <motion.section 
-                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.12 }}
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('finance.heading')}</h2>
@@ -434,7 +435,7 @@ const CompanyIntake: React.FC = () => {
           <AnimatePresence>
             {isSectionDValid && (
               <motion.section 
-                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.12 }}
+                initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.12 }}
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('market.heading')}</h2>

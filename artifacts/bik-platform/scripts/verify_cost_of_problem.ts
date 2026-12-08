@@ -219,7 +219,7 @@ globalThis.fetch=(async()=>{requests++;throw new Error('Cost input must remain l
 for(const [name]of descriptors)Object.defineProperty(globalThis,name,{configurable:true,value:{getItem:()=>null,setItem:()=>{writes++;},removeItem:()=>{writes++;},clear:()=>{writes++;}}});
 try{
  const app=mount(store),before=JSON.stringify(app.store());let tree=app.render();
- check(tree.type==='details'&&!tree.props.open&&tree.props.className==='rounded-[1.7rem] border border-[#C9A961]/35 bg-[#FBFAF6] p-5 md:p-7','the real component is closed details in the exact former container');
+ check(tree.type==='details'&&!tree.props.open&&tree.props.className==='rounded-[12px] bg-[var(--raised)] p-5 md:p-7','the real component is closed details in the R1 reading surface');
  check(text(tree).includes('كلفة مشكلة شركة الوصل للتجارة')&&text(find(tree,'value-context'))===valueIdentity(store).context,'the real title and context render the full stored identity');
  const edit=(key:ValueField,value:string)=>{find(tree,'value-field-'+key).props.onChange({target:{value}});tree=app.render();};
  for(const [key,value]of Object.entries(clinical))edit(key as ValueField,String(value));
@@ -305,10 +305,10 @@ const form = {
 const jsx = (type: unknown, props: unknown) => ({ type, props });
 const destinations: string[] = [];
 const dependencies = {
-  react: { useState: () => [form, () => {}], useEffect: () => {} },
+  react: { useState: () => [form, () => {}], useEffect: () => {}, memo: (component: unknown) => component },
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'react-router-dom': { useNavigate: () => (target: string) => destinations.push(target) },
-  'framer-motion': { AnimatePresence: 'fragment', motion: { section: 'section', div: 'div' } },
+  'framer-motion': { AnimatePresence: 'fragment', useReducedMotion: () => true, motion: { section: 'section', div: 'div' } },
   'lucide-react': { Clock: 'clock' },
   '../store/diagnosticStore': { useDiagnosticStore: Object.assign(() => state, { getState: () => state }) },
   '../services/supabase': { trackEvent: async () => {}, saveProgress: async () => {} },

@@ -4,7 +4,7 @@ import { ProgressRing } from '../components/design/ScoreRing';
 import { ChoiceRow } from '../components/design/ChoiceRow';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
 import { universalQuestions } from '../data/universalQuestions';
 import { sectorQuestions } from '../data/sectorQuestions';
@@ -366,10 +366,10 @@ const Questionnaire: React.FC = () => {
       <AnimatePresence>
         {toast && (
           <motion.div
-            initial={{ y: -100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -100, opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.12 }}
             className="fixed top-0 left-0 right-0 z-[9999] p-4 flex justify-center pointer-events-none"
           >
             <div className="bg-white text-text-dark text-sm md:text-base px-6 py-4 rounded-lg max-w-2xl w-full text-center font-medium border-b-4 border-luxury-accent">
@@ -398,8 +398,8 @@ const Questionnaire: React.FC = () => {
             </div>
 
             {diagnosticMessage && (
-              <div className="bg-amber-50 text-amber-900 border border-amber-200/60 px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <div className="bg-[var(--sunk)] text-[var(--text)] px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--cta)]"></span>
                 <span>{diagnosticMessage}</span>
               </div>
             )}
@@ -416,7 +416,7 @@ const Questionnaire: React.FC = () => {
       {/* Main Content */}
       <div className="r1-work mt-6 flex flex-col items-center">
         <div className="w-full max-w-[var(--layout-question)] flex items-center justify-between mb-4 px-1 text-xs text-slate-500">
-          <button type="button" onClick={goPrevious} disabled={isAdvancing} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-input)] bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50" data-testid="previous-question"><ArrowRight size={14} /> {copy.previous}</button>
+          <button type="button" onClick={goPrevious} disabled={isAdvancing} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-input)] bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50" data-testid="previous-question"><ArrowRight size={14} /> {copy.previous}</button>
           <span>{answeredCount + 1} {copy.questionOf}</span>
         </div>
         
@@ -463,7 +463,7 @@ const Questionnaire: React.FC = () => {
                   </div>
                   {Array.isArray(currentValue) && currentValue.length > 0 && (
                     <motion.button
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={reducedMotion ? false : { opacity: 0 }}
                       animate={{ opacity: 1, y: 0 }}
                       onClick={() => submitAnswer(currentValue)}
                       disabled={isAdvancing}
@@ -488,7 +488,7 @@ const Questionnaire: React.FC = () => {
                   </div>
                   
                   <motion.button
-                    initial={{ opacity: 0 }}
+                    initial={reducedMotion ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     onClick={() => submitAnswer(currentValue !== null ? currentValue : (question.min || 0))}
                     disabled={isAdvancing}
@@ -515,7 +515,7 @@ const Questionnaire: React.FC = () => {
                         setCurrentValue(val);
                       }}
                       placeholder={displayQuestion.placeholder || "أدخل القيمة الرقمية…"}
-                      className="w-full border border-[var(--border-input)] rounded-lg p-4 text-xl font-bold text-slate-900 focus:border-luxury-accent  pl-16 text-left dir-ltr"
+                      className="w-full border border-[var(--border-input)] rounded-lg p-4 text-xl font-bold text-slate-900 focus:border-luxury-accent  pl-16 text-start dir-ltr"
                       dir="ltr"
                     />
                     {displayQuestion.unit && (
@@ -535,7 +535,7 @@ const Questionnaire: React.FC = () => {
                             key={opt.value}
                             type="button"
                             onClick={() => handleSingleSelect(opt.value)}
-                            className={`w-full text-right p-3 rounded-lg border text-sm transition-colors flex justify-between items-center ${
+                            className={`w-full text-start p-3 rounded-lg border text-sm transition-colors flex justify-between items-center ${
                               currentValue === opt.value
                                 ? 'border-luxury-accent bg-luxury-accent/5 text-luxury-accent font-bold'
                                 : 'border-slate-200 text-slate-700 hover:border-luxury-accent/30'
@@ -552,7 +552,7 @@ const Questionnaire: React.FC = () => {
                   {/* Submit number button */}
                   {typeof currentValue === 'number' && !isNaN(currentValue) && (
                     <motion.button
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={reducedMotion ? false : { opacity: 0 }}
                       animate={{ opacity: 1, y: 0 }}
                       onClick={() => submitAnswer(currentValue)}
                       disabled={isAdvancing}
@@ -588,7 +588,7 @@ const Questionnaire: React.FC = () => {
                   <AnimatePresence>
                     {typeof currentValue === 'string' && currentValue.trim().length > 0 && (
                       <motion.button
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={reducedMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
                         onClick={() => submitAnswer(currentValue)}

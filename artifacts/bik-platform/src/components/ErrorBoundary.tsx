@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             )}
             <button
               onClick={() => window.location.reload()}
-              className="w-full bg-[var(--sunk)] hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+              className="w-full bg-[var(--sunk)] hover:bg-[var(--cta-hover)] text-white font-bold py-3 px-6 rounded-lg transition-colors"
             >
               إعادة محاولة التشغيل
             </button>

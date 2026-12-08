@@ -70,7 +70,7 @@ export async function startIntake(page: Page, origin: string, fixture: JourneyFi
   }
   await button(page, copy.text('form.submit')).click();
   await page.waitForURL('**/questionnaire');
-  await page.locator(questionCard).getByRole('heading', { level: 2 }).waitFor();
+  await page.locator(questionCard).getByRole('heading', { level: 1 }).waitFor();
 }
 
 async function selectOption(card: Locator, question: QuestionDefinition, value: string) {
@@ -123,7 +123,7 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?:
   const answered = new Set<string>();
   const card = page.locator(questionCard);
   while (new URL(page.url()).pathname === '/questionnaire') {
-    const heading = normalize(await card.getByRole('heading', { level: 2 }).innerText());
+    const heading = normalize(await card.getByRole('heading', { level: 1 }).innerText());
     const matches = catalog.filter(question => normalize(question.question ?? '') === heading);
     assert.equal(matches.length, 1, `Expected one question for: ${heading}`);
     const question = matches[0];
@@ -136,7 +136,7 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?:
 
     await page.waitForFunction(({ selector, previous }) => {
       if (location.pathname !== '/questionnaire') return true;
-      const title = document.querySelector(selector + ' h2')?.textContent?.trim().replace(/\s+/gu, ' ');
+      const title = document.querySelector(selector + ' h1')?.textContent?.trim().replace(/\s+/gu, ' ');
       return Boolean(title && title !== previous);
     }, { selector: questionCard, previous: heading });
   }
@@ -320,7 +320,7 @@ export async function completeDialectPreview(page: Page, origin: string, fixture
   const legacyCurrency = fixture.country === 'السعودية' ? 'EGP' : undefined;
   await startIntake(page, origin, fixture, { legacyCurrency, expectedWhy });
   const card = page.locator(questionCard);
-  assert.equal(await card.getByRole('heading', { level: 2 }).textContent(), firstQuestion);
+  assert.equal(await card.getByRole('heading', { level: 1 }).textContent(), firstQuestion);
   assert.equal(await card.getByText('السؤال 1', { exact: true }).count(), 1);
   assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '0');
   const answers = await answerQuestionnaire(page, fixture);
@@ -367,7 +367,7 @@ export async function checkSectorDialect(page: Page, origin: string, fixture: Jo
 
     const card = page.locator(questionCard);
     const expected = isSaudi ? saudiSectors.items.h01.question : original.question;
-    assert.equal(await card.getByRole('heading', { level: 2 }).textContent(), expected);
+    assert.equal(await card.getByRole('heading', { level: 1 }).textContent(), expected);
     assert.equal(await card.getByText('%', { exact: true }).count(), 1, 'The slider keeps its original unit');
     await page.waitForLoadState('networkidle');
     assert.equal(requests, isSaudi ? 1 : 0);

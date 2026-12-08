@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ProgressRing } from '../components/design/ScoreRing';
 import { ChoiceRow } from '../components/design/ChoiceRow';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { sectors } from '../data/sectors';
 import { useDiagnosticStore } from '../store/diagnosticStore';
@@ -11,6 +11,7 @@ import { colloquialSearchItems, normalizeArabic } from '../data/colloquialKeywor
 
 const SectorSelect: React.FC = () => {
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
   const { sectorL1, setField, sessionId } = useDiagnosticStore();
   const [selectedL1, setSelectedL1] = useState<string>(sectorL1 || '');
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,7 +114,7 @@ const SectorSelect: React.FC = () => {
       <div className="max-w-4xl mx-auto w-full flex-1">
         
         {/* Header */}
-        <div className="mb-10 text-center md:text-right">
+        <div className="mb-10 text-center md:text-start">
           <h1 className="text-3xl md:text-4xl font-bold text-text-dark mb-3 font-display">ما قطاع نشاطك؟</h1>
           <p className="text-[var(--text-2)] text-lg">اختر الأقرب لطبيعة عملك، أو ابحث بالاسم الشائع لمجالك</p>
         </div>
@@ -147,7 +148,7 @@ const SectorSelect: React.FC = () => {
           <AnimatePresence>
             {searchQuery.trim().length > 0 && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={reducedMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 className="mt-2 rounded-lg bg-[var(--raised)] max-h-[320px] overflow-y-auto"
@@ -157,7 +158,7 @@ const SectorSelect: React.FC = () => {
                     <button
                       key={index}
                       onClick={() => handleSearchResultClick(item)}
-                      className="w-full text-right p-4 hover:bg-slate-50 flex items-center justify-between transition-colors group cursor-pointer"
+                      className="w-full text-start p-4 hover:bg-slate-50 flex items-center justify-between transition-colors group cursor-pointer"
                     >
                       <div className="flex flex-col gap-1">
                         <span className="font-bold text-text-dark group-hover:text-luxury-accent transition-colors text-base">
@@ -206,10 +207,10 @@ const SectorSelect: React.FC = () => {
           {selectedL1 && selectedSectorObj && (
             <motion.div
               ref={l2ContainerRef}
-              initial={{ opacity: 0 }}
+              initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
+              transition={{ duration: reducedMotion ? 0 : 0.12 }}
               className="overflow-hidden"
             >
               <div className="pt-4 border-t border-[var(--border-input)]">
@@ -221,9 +222,9 @@ const SectorSelect: React.FC = () => {
                   {selectedSectorObj.subsectors.map((subsector, idx) => (
                     <motion.div
                       key={idx}
-                      initial={{ opacity: 0 }}
+                      initial={reducedMotion ? false : { opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      transition={{ duration: 0.12 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.12 }}
                     >
                       <button
                         onClick={() => handleL2Select(subsector)}

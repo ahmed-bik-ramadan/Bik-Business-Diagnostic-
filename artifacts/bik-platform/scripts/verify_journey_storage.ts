@@ -144,7 +144,7 @@ async function answerQuestionnaire(page: Page) {
       if (await next.count()) await next.click();
     }
     await page.waitForFunction(text => location.pathname !== '/questionnaire' ||
-      (document.querySelector('.questionnaire-card h2')?.textContent?.trim() || text) !== text, previous);
+      (document.querySelector('.questionnaire-card h1')?.textContent?.trim() || text) !== text, previous);
   }
 }
 

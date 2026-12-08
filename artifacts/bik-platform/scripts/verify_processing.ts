@@ -30,7 +30,9 @@ function mount(generate: () => Promise<unknown>, redirect: string | null = null)
       state ??= initial;
       return [state, (next: any) => { state = typeof next === 'function' ? next(state) : next; }];
     },
-    useEffect: (run: Effect, deps: unknown[]) => { stageEffect = { run, deps }; }
+    useEffect: (run: Effect, deps: unknown[]) => { stageEffect = { run, deps }; },
+    lazy: () => "processing-logo",
+    Suspense: "suspense"
   };
   const dependencies: Record<string, unknown> = {
     react,
@@ -74,7 +76,8 @@ function checkView(tree: Node[], progress: number | null, step?: number) {
   assert.deepEqual(items.map(node => node.children.at(-1)), stages);
   assert.equal(items.findIndex(node => node.props['aria-current'] === 'step'), step ?? -1);
   assert.equal(tree.filter(node => node.type === 'check').length, step ?? 4);
-  assert.ok(tree.some(node => String(node.props.className).includes('motion-safe:transition-[width]')));
+  assert.equal(bar?.props.className, 'sr-only', 'progressbar remains accessible without the old visual bar');
+  assert.ok(tree.some(node => node.type === 'processing-logo' && node.props.durationMs === 6000));
 }
 
 mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 0 });

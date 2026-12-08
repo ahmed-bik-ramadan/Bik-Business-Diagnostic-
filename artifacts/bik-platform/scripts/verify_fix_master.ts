@@ -56,30 +56,34 @@ for (const [bank, values] of Object.entries(bankValues)) {
 check(digest({ DIAGNOSTIC_DIMENSIONS, POSITIVE_SIGNALS, NEGATIVE_SIGNALS, DATA_GAP_SIGNALS }) === baseline.scoringRules,
   'scoring rules and categorical answer keys match v11');
 // Missions 10 and 10B revise the following interfaces and storage calls.
+// R1 updates the presentation fingerprints for owner-authorized view changes.
 const revisedStructure = {
+  'src/pages/SectorSelect.tsx': '248fe07f7398d2438ae2e471dac4dc4035a2736256eb940d8ecc6ec8857bc45d',
+  'src/components/report/ReportDetails.tsx': 'ebd3dd8e5e260725351a17238df5db9a6a5f7e08ea9d117b154d2193ad548120',
+  'src/components/ErrorBoundary.tsx': '96e504a910b96f42545066baa3e918b2f338831d538583c02c1bd48c0e90f895',
   // Mission 28 derives currency at intake and excludes it from the visitor question flow.
-  'src/pages/CompanyIntake.tsx': '329ac59257aa068ee8eaa56e18dfc194f737f2296a5756485acd75764c60cc3f',
+  'src/pages/CompanyIntake.tsx': '4655367e6995309cb142fb3c6ae36c6cca4ea41150769e11f6cbdbcbcd0ec152',
   // Mission 33 loads the Saudi sector wording on questionnaire entry and waits before displaying it.
-  'src/pages/Questionnaire.tsx': 'eb8e46f4070bf863ec1b500233f7171d2e972e15f7543d9137074de8acd6846e',
+  'src/pages/Questionnaire.tsx': '5cd4a6752c0111f8a38243fe12c7ab9009e4fcf65b11d68f599a9e85e7f50fe1',
   'src/services/adaptiveDiagnosticEngine.ts': '0f0065f5c10c4eb20a771b7e4e9be1f16c2d66e391b34cb48ebef326daad4538',
   'src/services/dialect.ts': '7633c45b6d299fddac9f94267814b0d02d738d13d320a27a04319441314abd1d',
   'src/services/evidenceSwot.ts': '88584caaaa5395076d73c8560ce05a6bde5a3c5609c1af290a451e38b3210af4',
   'src/services/reportGenerator.ts': '6377cdcc08004128737a289ec227bc0ded44984ad1e433ab5508dcf014132038',
-  'src/pages/Processing.tsx': '6f8a6259d8bc5b450d6f46e0ded14b3b6dd8fd2a156743dc5d1dddc448667a27',
+  'src/pages/Processing.tsx': '547b45d6da70c5a32c8508977a08a138797a85c7510230964c89d0d63f5f1bad',
   // Mission 11D updates the sector formulas and their report consumers.
-  'src/components/report/ReportPreview.tsx': '63514c2b2dee23928ecc7955491a0d60d95f413abb1d0639d8aca65bf9e59fd6',
+  'src/components/report/ReportPreview.tsx': '325cd82551f836e5ad0938aaa5c612fffd9a66e64efb52ea2c1cf8162324ff43',
   'src/data/sectorFinancialTaxonomy.ts': '0f11c60211d80923473c7306f76670f6a569ef0db603bbddb37bf5f5786c7b71',
   'src/services/dualLayerReport.ts': '97105505d8e4eda2ab205feb7be7c239b339a06b4461263387e287b2a2941638',
   // Mission 11C replaces the three financial projections with unit sensitivities.
   'src/services/deterministicScoring.ts': 'c1d862892d0d06402ebbf8ac638133b45c66884d8b318d12e5568080b1f60397',
   'src/services/reportFallback.ts': '54eb6ce6226664e15d6c2bb8dfadde16d7ed481e25a95625148fd293879f01e9',
-  'src/components/OfferCards.tsx': 'a78a50ade808d798181ac3bb84c525b43656e1cef4a0bbfb580a73b374fb5615',
+  'src/components/OfferCards.tsx': 'd53516d7dea9beed05565674b6fd3cea2bafbfb693f993f2aae466701ddecaff',
   'src/config/appConfig.ts': 'f05db41691ad87f60e473e61d40f939b3935c17a79aa4c83aa9c6323753be1a9',
-  'src/pages/LeadGate.tsx': 'ad7f053f51f51261b7618636d2ec31a9c7f12f67f9b2a5ae2dfd6c105daca126',
-  'src/pages/Report.tsx': '28d33fd2219b83467ab3c79f3f5983748974824f0c4709cac381055b98d35f08',
-  'src/pages/ReportTransfer.tsx': '79e5a13201c9494afd1d3ef98fb6e5d22bf7aeea8a33f5733ed8287f089c0c73',
-  'src/pages/Welcome.tsx': 'b29cfdda70130ad681f2afcab3b9226460bbb771b337cbf8d4fe0f21f1c024c0',
-  'src/pages/consultant/ConsultantPage.jsx': 'a1a98b8b3c344b0a00d36ef3a56ad75197cc934f89797acd2c9cdd5dcec88838',
+  'src/pages/LeadGate.tsx': '5150f7bd18e191741091e51cf23ccb083db35b9441a8fac5a2b411780c01ee99',
+  'src/pages/Report.tsx': '45b60bd2ad65e2bf68ed48345c90618f9c9b56414c9a10196572fa846758caad',
+  'src/pages/ReportTransfer.tsx': '3a1eaa979e46580a51e989e046a132e95773ad8d70afb36d65c901a55ca03b2c',
+  'src/pages/Welcome.tsx': '09d225eb7d4de4cc34e74b8842a30728858e75883c0533df3e571c2dd2284634',
+  'src/pages/consultant/ConsultantPage.jsx': '64eefc9867c2fa40a3519e0ec1c2de3eda68b85ee03173024eda44cf228911a7',
 };
 for (const [file, expected] of Object.entries({ ...baseline.structure, ...revisedStructure })) {
   check(digest(structure(syntax(file))) === expected, `${file}: executable structure, identifiers and numbers match the approved revision`);

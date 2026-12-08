@@ -15,8 +15,8 @@
   position: absolute; inset-inline-start: var(--wave-pos); inset-block: -34px 0; inline-size: 2px; background: var(--cta);
   transition: inset-inline-start 80ms var(--ease-standard);
 }
-.r1-wave-needle bdi {
-  position: absolute; inset-block-start: 0; inset-inline-start: 0; width: max-content; max-inline-size: 180px;
+.r1-wave-value {
+  position: absolute; inset-block-start: -34px; inset-inline-start: clamp(34px, var(--wave-pos), calc(100% - 34px)); inline-size: max-content; max-inline-size: 130px;
   transform: translateX(50%); background: var(--cta); color: var(--on-cta);
   border-radius: 12px; padding: 0 8px; font-size: 14px; line-height: 2; font-weight: 600;
 }
@@ -65,7 +65,7 @@
 .r1-display { font-size: clamp(30px, 4.5vw, 58px); font-weight: 700; line-height: 1.32; animation: r1-title-reveal 460ms var(--ease-enter) both; }
 @keyframes r1-title-reveal { from { clip-path: inset(0 0 0 65%); } to { clip-path: inset(0); } }
 .r1-home-action {
-  display: grid; gap: 4px; min-block-size: 48px; padding: 12px; text-align: start;
+  display: grid; gap: 4px; min-block-size: 56px; padding: 12px; text-align: start;
   border-radius: 8px; background: var(--raised); border: 1px solid var(--border-input); color: var(--text);
 }
 .r1-home-action span:first-child { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; }
@@ -106,3 +106,5 @@
   .r1-offer .r1-offer-button:hover { background: color-mix(in srgb, var(--offer-cta) 85%, var(--offer-text)); }
 }
 .r1-axis + .r1-axis { min-inline-size: 0; }
+
+.r1-axis-board li { border: 0; }
