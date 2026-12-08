@@ -1,0 +1,58 @@
+.r1-wave { --wave-edge: 10px; position: relative; isolation: isolate; padding-block-start: 40px; touch-action: pan-y; }
+.r1-wave input[type=range] {
+  appearance: none; position: absolute; inset: 40px 0 0; inline-size: 100%; block-size: calc(100% - 40px);
+  min-block-size: 48px; margin: 0; opacity: 0; z-index: 2; cursor: ew-resize; touch-action: pan-y;
+}
+.r1-wave input::-webkit-slider-thumb { appearance: none; block-size: 48px; inline-size: 1px; }
+.r1-wave input::-moz-range-thumb { block-size: 48px; inline-size: 1px; border: 0; }
+.r1-wave:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+.r1-wave-visual { position: relative; block-size: 64px; pointer-events: none; }
+.r1-wave-track { position: absolute; inset: 0; display: flex; align-items: center; gap: 4px; }
+.r1-wave-track span { display: block; flex: 1 1 6px; border-radius: 3px; background: var(--border-input); }
+.r1-wave-filled { clip-path: inset(0 0 0 calc(100% - var(--wave-pos))); }
+.r1-wave-filled span { background: var(--cta); }
+.r1-wave-needle {
+  position: absolute; inset-inline-start: var(--wave-pos); inset-block: -34px 0; inline-size: 2px; background: var(--cta);
+  transition: inset-inline-start 80ms var(--ease-standard);
+}
+.r1-wave-needle bdi {
+  position: absolute; inset-block-start: 0; inset-inline-start: 0; width: max-content; max-inline-size: 180px;
+  transform: translateX(50%); background: var(--cta); color: var(--on-cta);
+  border-radius: 12px; padding: 0 8px; font-size: 14px; line-height: 2; font-weight: 600;
+}
+.r1-wave-needle { inset-inline-start: clamp(var(--wave-edge), var(--wave-pos), calc(100% - var(--wave-edge))); }
+@media (min-width: 768px) { .r1-wave-visual { block-size: 96px; } }
+
+.r1-ring { --ring-color: var(--cta); position: relative; inline-size: 100%; aspect-ratio: 1; display: grid; place-items: center; color: var(--text); }
+.r1-ring--large { inline-size: 210px; }
+.r1-ring--medium { max-inline-size: 164px; margin-inline: auto; }
+.r1-ring--progress { inline-size: 44px; flex: none; }
+.r1-ring svg { inline-size: 100%; display: block; overflow: visible; }
+.r1-ring circle { fill: none; stroke-width: 28; }
+.r1-ring--large circle { stroke-width: 40; }
+.r1-ring--progress circle { stroke-width: 22; }
+.r1-ring-track { stroke: var(--raised); }
+.r1-ring-arc { stroke: var(--ring-color); stroke-linecap: round; }
+.r1-ring--progress .r1-ring-arc { transition: stroke-dashoffset 180ms var(--ease-standard); }
+.r1-ring-empty { stroke: var(--text-3); }
+.r1-ring[data-ring-tone='stable'] { --ring-color: var(--st-stable); }
+.r1-ring[data-ring-tone='improve'] { --ring-color: var(--st-improve); }
+.r1-ring[data-ring-tone='critical'] { --ring-color: var(--st-critical); }
+.r1-ring[data-ring-tone='unknown'] { --ring-color: var(--st-unknown); }
+.r1-ring line { stroke: var(--text-3); stroke-width: 3; }
+.r1-ring text { fill: var(--text-2); font-size: 14px; }
+.r1-ring-center { position: absolute; display: grid; place-content: center; gap: 2px; text-align: center; max-inline-size: 58%; font-size: 12px; line-height: 1.32; }
+.r1-ring-center bdi { font-size: clamp(25px, 7vw, 40px); font-weight: 600; }
+.r1-ring--large .r1-ring-center bdi { font-size: 40px; }
+.r1-ring--progress .r1-ring-center { font-size: 10px; max-inline-size: 100%; font-weight: 600; }
+@media (min-width: 768px) {
+  .r1-ring--large { inline-size: 280px; }
+  .r1-ring--large .r1-ring-center bdi { font-size: 56px; }
+}
+
+.r1-glass { --icon-top: var(--secondary); --icon-color: var(--brand); --on-glass: var(--on-cta); inline-size: 24px; block-size: 24px; flex: none; }
+.r1-glass[data-glass='stable'] { --icon-top: var(--st-stable); --icon-color: var(--st-stable); }
+.r1-glass[data-glass='improve'] { --icon-top: var(--st-improve); --icon-color: var(--st-improve); --on-glass: var(--text); }
+.r1-glass[data-glass='critical'] { --icon-top: var(--st-critical); --icon-color: var(--st-critical); }
+.r1-glass[data-glass='unknown'] { --icon-color: var(--st-unknown); }
+.r1-processing-logo { display: block; inline-size: min(100%, 320px); block-size: auto; aspect-ratio: 4 / 3; margin-inline: auto; }
