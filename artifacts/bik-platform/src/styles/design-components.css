@@ -63,6 +63,13 @@
 .r1-welcome-layout { display: grid; align-items: start; gap: 24px; padding-block: 24px 48px; }
 .r1-eyebrow { font-size: 14px; font-weight: 600; color: var(--text-2); margin-block-end: 8px; }
 .r1-display { font-size: clamp(30px, 4.5vw, 58px); font-weight: 700; line-height: 1.32; }
+@media (prefers-reduced-motion: no-preference) {
+  .bik-welcome-title { animation: r1-heading-reveal 500ms var(--ease-enter); }
+}
+@keyframes r1-heading-reveal {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
 .r1-home-action {
   display: grid; gap: 4px; min-block-size: 56px; padding: 12px; text-align: start;
   border-radius: 8px; background: var(--raised); border: 1px solid var(--border-input); color: var(--text);

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
 // Optical colors are the supplied metallic artwork's documented exception.
-const W = 800, H = 600;
-const Art={x:112,y:84,w:576,h:432};
+const W = 400, H = 300;
+const Art={x:56,y:42,w:288,h:216};
+const CYAN_INTENSITY = 0.6;
 const clamp=(n: number) => Math.max(0,Math.min(1,n));
 const smooth=(n: number) => {const t=clamp(n);return t*t*(3-2*t);};
 function createScene(canvas: HTMLCanvasElement, photo: HTMLImageElement, duration: number) {
@@ -14,27 +15,28 @@ function createScene(canvas: HTMLCanvasElement, photo: HTMLImageElement, duratio
   const mask=makeCanvas(W,H), m=mask.getContext('2d')!;
   m.drawImage(artwork,0,0);
   const pixels=m.getImageData(0,0,W,H);
-  for(let i=0;i<pixels.data.length;i+=4){
-    const [r,g,b]=pixels.data.subarray(i,i+3);
-    pixels.data[i+3]=Math.round(255*smooth((g-37)/130)*smooth((b-r-4)/42));
+  const channels = pixels.data;
+  for(let i=0;i<channels.length;i+=4){
+    const r=channels[i], g=channels[i+1], b=channels[i+2];
+    channels[i+3]=Math.round(255*smooth((g-37)/130)*smooth((b-r-4)/42));
   }
   m.putImageData(pixels,0,0);
   a.globalCompositeOperation='destination-in';
-  const vignette=a.createRadialGradient(400,300,145,400,300,263);
+  const vignette=a.createRadialGradient(200,150,72.5,200,150,131.5);
   vignette.addColorStop(0,'#fff');vignette.addColorStop(.56,'#fff');vignette.addColorStop(1,'#fff0');
   a.fillStyle=vignette;a.fillRect(0,0,W,H);
   const vertical=a.createLinearGradient(0,Art.y,0,Art.y+Art.h);
   vertical.addColorStop(0,'#fff0');vertical.addColorStop(.14,'#fff');
   vertical.addColorStop(.86,'#fff');vertical.addColorStop(1,'#fff0');
   a.fillStyle=vertical;a.fillRect(0,0,W,H);
-  const R=237,X=400,Y=300;
+  const R=118.5,X=W/2,Y=H/2;
   function light(context: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string) {
     const gradient=context.createRadialGradient(x,y,0,x,y,radius);
     gradient.addColorStop(0,color);gradient.addColorStop(1,'#0000');
     context.fillStyle=gradient;context.fillRect(x-radius,y-radius,radius*2,radius*2);
   }
-  function arc(theta: number, length: number, opacity: number, thickness: number, power: number, color: string, radius = R) {
-    const count=86;
+  function arc(theta: number, length: number, opacity: number, thickness: number, power: number, color: string) {
+    const count=40;
     ctx.lineCap='butt';
     ctx.strokeStyle=color;
     for(let i=0;i<count;i++){
@@ -42,25 +44,25 @@ function createScene(canvas: HTMLCanvasElement, photo: HTMLImageElement, duratio
       ctx.globalAlpha=opacity*t**power;
       ctx.lineWidth=thickness*(.3+.7*t);
       ctx.beginPath();
-      ctx.arc(X,Y,radius,theta-length+length*i/count,theta-length+length*(i+1.015)/count);
+      ctx.arc(X,Y,R,theta-length+length*i/count,theta-length+length*(i+1.015)/count);
       ctx.stroke();
     }
   }
   return function render(seconds: number) {
     const progress=clamp(seconds / duration);
-    const strength=smooth(progress/.13)*smooth((1-progress)/.22);
+    const strength=CYAN_INTENSITY*smooth(progress/.13)*smooth((1-progress)/.22);
     const theta=-2.37+Math.PI*2*(.86*progress+.14*smooth(progress));
     const hx=X+Math.cos(theta)*R, hy=Y+Math.sin(theta)*R;
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
     ctx.clearRect(0, 0, W, H);
-    light(ctx,X,Y,333,'rgba(12,34,47,.64)');
+    light(ctx,X,Y,166.5,`rgba(12,34,47,${.64*CYAN_INTENSITY})`);
     if(strength>0){
       ctx.globalAlpha=strength*.66;
       for(let i=0;i<9;i++){
         const fade=(1-i/9)**1.45;
         const t=theta-.20-i*.245;
-        const inset=i<3?24:32;
-        light(ctx,X+Math.cos(t)*(R-inset),Y+Math.sin(t)*(R-inset),84+i*3,
+        const inset=i<3?12:16;
+        light(ctx,X+Math.cos(t)*(R-inset),Y+Math.sin(t)*(R-inset),42+i*1.5,
           'rgba(53,158,220,'+(.27*fade)+')');
       }
     }
@@ -68,21 +70,18 @@ function createScene(canvas: HTMLCanvasElement, photo: HTMLImageElement, duratio
     ctx.drawImage(artwork,0,0);
     if(strength<=0)return;
     l.clearRect(0,0,W,H);
-    const x=X+Math.cos(theta)*132,y=Y+Math.sin(theta)*98;
-    light(l,x,y,124,'rgba(124,215,247,.43)');
+    const x=X+Math.cos(theta)*66,y=Y+Math.sin(theta)*49;
+    light(l,x,y,62,'rgba(124,215,247,.43)');
     l.globalCompositeOperation='destination-in';l.drawImage(mask,0,0);
     l.globalCompositeOperation='source-over';
     ctx.globalCompositeOperation='screen';
     ctx.globalAlpha=strength*.65;ctx.drawImage(lit,0,0);
     ctx.globalAlpha=strength;
-    light(ctx,hx,hy,42,'rgba(122,212,250,.24)');
+    light(ctx,hx,hy,21,'rgba(122,212,250,.24)');
     const length=3.44;
-    arc(theta,length,strength*.052,30,1.85,'#246d99');
-    arc(theta,length,strength*.13,18,1.8,'#2e93c4');
-    arc(theta,length,strength*.26,10.5,1.55,'#4ab8e4');
-    arc(theta,length,strength*.69,4.8,1.55,'#75cbef');
-    arc(theta,.60,strength*.92,2.8,.72,'#e1f8ff');
-    arc(theta-.12,.44,strength*.53,1.65,.82,'#c5efff',R-6);
+    arc(theta,length,strength*.13,9,1.8,'#2e93c4');
+    arc(theta,length,strength*.69,2.4,1.55,'#75cbef');
+    arc(theta,.60,strength*.92,1.4,.72,'#e1f8ff');
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   };
 }
