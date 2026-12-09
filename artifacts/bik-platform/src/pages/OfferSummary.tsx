@@ -1,8 +1,10 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useEffect, useRef } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { BIK_OFFERS, buildConsultantWhatsAppUrl } from '../config/appConfig';
 import { isPaymentOfferKey, offerPaymentPrices, paymentConfig } from '../config/paymentConfig';
 import { track } from '../services/track';
+import { OFFER_PAYMENT_TERMS } from '../copy/offerPayments';
 
 export default function OfferSummary() {
   const { offerKey } = useParams();
@@ -31,17 +33,16 @@ export default function OfferSummary() {
           {offer.name} — <bdi className="text-[var(--offer-price)]" dir="ltr">{offer.price}</bdi>
         </h1>
         <div className="mt-5 space-y-3 leading-8 text-[var(--offer-text-2)]">
-          {payment
-            ? <p>المقدم: <bdi dir="ltr">{'$' + payment.depositUsd.toFixed(2)}</bdi> (35% من قيمة العرض، جزء من الأتعاب لا فوقها)</p>
-            : <p>نبدأ بمكالمة 40 دقيقة نتفق فيها على النطاق، ثم تصلك فاتورة بالمقدم.</p>}
-          <p>ما يحدث بعد الدفع: تُرسل إيصال الدفع إلى أحمد عبر واتساب، ثم نحدد موعد البدء معك.</p>
-          <p>الاسترداد: يُرد المبلغ إذا كان تقييمك أقل من 85% أو لم يتم العمل، مع خصم رسم إداري فقط.</p>
+          <Paragraph data-testid="summary-payment-terms">{OFFER_PAYMENT_TERMS[offerKey]}</Paragraph>
+          {!payment && <Paragraph>نبدأ بمكالمة 40 دقيقة نتفق فيها على النطاق.</Paragraph>}
+          <Paragraph>ما يحدث بعد الدفع: تُرسل إيصال الدفع إلى أحمد عبر واتساب، ثم نحدد موعد البدء معك.</Paragraph>
+          <Paragraph>الاسترداد: يُرد المبلغ إذا كان تقييمك أقل من 85% أو لم يتم العمل، مع خصم رسم إداري فقط.</Paragraph>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
           {payment?.url && (
             <a href={payment.url} target="_blank" rel="noopener noreferrer" onClick={() => track('pay_clicked', offerKey)}
               className="r1-button r1-offer-button min-h-12">
-              ادفع المقدم
+              الدفع
             </a>
           )}
           <a href={whatsapp} target="_blank" rel="noopener noreferrer"

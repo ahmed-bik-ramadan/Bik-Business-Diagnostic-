@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useState, useEffect, useRef } from 'react';
 import { ProgressRing } from '../components/design/ScoreRing';
 import { ChoiceRow } from '../components/design/ChoiceRow';
@@ -116,7 +117,7 @@ const SectorSelect: React.FC = () => {
         {/* Header */}
         <div className="mb-10 text-center md:text-start">
           <h1 className="text-3xl md:text-4xl font-bold text-text-dark mb-3 font-display">ما قطاع نشاطك؟</h1>
-          <p className="text-[var(--text-2)] text-lg">اختر الأقرب لطبيعة عملك، أو ابحث بالاسم الشائع لمجالك</p>
+          <Paragraph className="text-[var(--text-2)] text-lg">اختر الأقرب لطبيعة عملك، أو ابحث بالاسم الشائع لمجالك</Paragraph>
         </div>
 
         {/* Search Input and Results */}
@@ -175,8 +176,8 @@ const SectorSelect: React.FC = () => {
                   ))
                 ) : (
                   <div role="status" className="p-5 text-[var(--text-2)]">
-                    <p className="font-bold mb-1 text-[var(--text-2)]">لم نجد نتائج تطابق «{searchQuery}»</p>
-                    <p className="text-xs">جرّب البحث بكلمة أبسط، أو اختر من الأقسام المتاحة أدناه</p>
+                    <Paragraph className="font-bold mb-1 text-[var(--text-2)]">لم نجد نتائج تطابق «{searchQuery}»</Paragraph>
+                    <Paragraph className="text-xs">جرّب البحث بكلمة أبسط، أو اختر من الأقسام المتاحة أدناه</Paragraph>
                   </div>
                 )}
               </motion.div>

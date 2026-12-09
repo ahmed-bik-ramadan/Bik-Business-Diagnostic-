@@ -4,9 +4,9 @@
 @import "./styles/design-components.css";
 
 @theme inline {
-  --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  --font-arabic: var(--font-body);
   --font-sans: var(--font-arabic);
-  --font-display: Alexandria, 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  --font-display: var(--font-subheading);
   --color-primary: var(--cta);
   --color-accent: var(--secondary);
   --color-cream-bg: var(--bg);

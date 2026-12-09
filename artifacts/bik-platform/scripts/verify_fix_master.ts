@@ -58,31 +58,31 @@ check(digest({ DIAGNOSTIC_DIMENSIONS, POSITIVE_SIGNALS, NEGATIVE_SIGNALS, DATA_G
 // Missions 10 and 10B revise the following interfaces and storage calls.
 // R1 updates the presentation fingerprints for owner-authorized view changes.
 const revisedStructure = {
-  'src/pages/SectorSelect.tsx': '248fe07f7398d2438ae2e471dac4dc4035a2736256eb940d8ecc6ec8857bc45d',
-  'src/components/report/ReportDetails.tsx': 'ebd3dd8e5e260725351a17238df5db9a6a5f7e08ea9d117b154d2193ad548120',
-  'src/components/ErrorBoundary.tsx': '96e504a910b96f42545066baa3e918b2f338831d538583c02c1bd48c0e90f895',
+  'src/pages/SectorSelect.tsx': '7f3584f13d0a9918467972b3ae6a9e741139a4e9ddc143d123ed9e19eaf5ca35',
+  'src/components/report/ReportDetails.tsx': 'e80dac9032388b5f2679a76c108676e7b2bbf506fb2d1fe3c9c1cfb08ccceaf7',
+  'src/components/ErrorBoundary.tsx': '028fab5265c1e61e9d9cca406b659c6bd63e3e900daeb57101b1ca458b027ad6',
   // Mission 28 derives currency at intake and excludes it from the visitor question flow.
-  'src/pages/CompanyIntake.tsx': '4655367e6995309cb142fb3c6ae36c6cca4ea41150769e11f6cbdbcbcd0ec152',
+  'src/pages/CompanyIntake.tsx': '10b7b3af89b6930fa9dd5efdb2640cd67485f7af8b2143b4121142dce5adce6b',
   // Mission 33 loads the Saudi sector wording on questionnaire entry and waits before displaying it.
-  'src/pages/Questionnaire.tsx': '5cd4a6752c0111f8a38243fe12c7ab9009e4fcf65b11d68f599a9e85e7f50fe1',
+  'src/pages/Questionnaire.tsx': '0507786e628a87cc416fbfa7c608f325eece8c9e727c7988dbab16a031a0244a',
   'src/services/adaptiveDiagnosticEngine.ts': '0f0065f5c10c4eb20a771b7e4e9be1f16c2d66e391b34cb48ebef326daad4538',
   'src/services/dialect.ts': '7633c45b6d299fddac9f94267814b0d02d738d13d320a27a04319441314abd1d',
   'src/services/evidenceSwot.ts': '88584caaaa5395076d73c8560ce05a6bde5a3c5609c1af290a451e38b3210af4',
   'src/services/reportGenerator.ts': '6377cdcc08004128737a289ec227bc0ded44984ad1e433ab5508dcf014132038',
-  'src/pages/Processing.tsx': '547b45d6da70c5a32c8508977a08a138797a85c7510230964c89d0d63f5f1bad',
+  'src/pages/Processing.tsx': 'ffef71d2f3f2935de5b8a507af85bfbd2b201345789e959dffadd551af45e971',
   // Mission 11D updates the sector formulas and their report consumers.
-  'src/components/report/ReportPreview.tsx': '325cd82551f836e5ad0938aaa5c612fffd9a66e64efb52ea2c1cf8162324ff43',
+  'src/components/report/ReportPreview.tsx': 'de06450e700291b553bc50c935afd4db25cf2e7a74b9a3467fc342a3999ddef9',
   'src/data/sectorFinancialTaxonomy.ts': '0f11c60211d80923473c7306f76670f6a569ef0db603bbddb37bf5f5786c7b71',
   'src/services/dualLayerReport.ts': '97105505d8e4eda2ab205feb7be7c239b339a06b4461263387e287b2a2941638',
   // Mission 11C replaces the three financial projections with unit sensitivities.
   'src/services/deterministicScoring.ts': 'c1d862892d0d06402ebbf8ac638133b45c66884d8b318d12e5568080b1f60397',
   'src/services/reportFallback.ts': '54eb6ce6226664e15d6c2bb8dfadde16d7ed481e25a95625148fd293879f01e9',
-  'src/components/OfferCards.tsx': 'd53516d7dea9beed05565674b6fd3cea2bafbfb693f993f2aae466701ddecaff',
+  'src/components/OfferCards.tsx': '0e564793e170c3dcf4f2cc246d73bb04c75ff5d6b5801376a26841d9543009ab',
   'src/config/appConfig.ts': 'f05db41691ad87f60e473e61d40f939b3935c17a79aa4c83aa9c6323753be1a9',
-  'src/pages/LeadGate.tsx': '5150f7bd18e191741091e51cf23ccb083db35b9441a8fac5a2b411780c01ee99',
-  'src/pages/Report.tsx': '45b60bd2ad65e2bf68ed48345c90618f9c9b56414c9a10196572fa846758caad',
-  'src/pages/ReportTransfer.tsx': '3a1eaa979e46580a51e989e046a132e95773ad8d70afb36d65c901a55ca03b2c',
-  'src/pages/Welcome.tsx': '646e63dc5c8569e470d927bfc6d273638bc046196a47a81bbf29da0d84e35d99',
+  'src/pages/LeadGate.tsx': 'fa12d9ce5ce2c7dfc1f74f2c5a4dd58810a1c26d9776bc756e447044a90f9f2a',
+  'src/pages/Report.tsx': '29dcf0aea3776a1019c66a4c8d26a012c302a7f8dbb51db17ef8e22ebe2b1462',
+  'src/pages/ReportTransfer.tsx': 'e56ad24ee0aab101f748a1b34c8801807a37608fc589e0cec36db3ee230a3215',
+  'src/pages/Welcome.tsx': '58db2141583ec8c4f9ed7ba2d1a07feaff7b36869aa143918bb4454b41ee2195',
   'src/pages/consultant/ConsultantPage.jsx': '64eefc9867c2fa40a3519e0ec1c2de3eda68b85ee03173024eda44cf228911a7',
 };
 for (const [file, expected] of Object.entries({ ...baseline.structure, ...revisedStructure })) {

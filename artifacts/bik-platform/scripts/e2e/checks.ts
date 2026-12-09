@@ -64,7 +64,7 @@ export async function checkReportPathways(page: Page, expectPathways: boolean) {
   await checkLayout(page);
 }
 
-function contrastRatio(a: string, b: string) {
+export function contrastRatio(a: string, b: string) {
   function luminance(color: string) {
     const channels = color.match(/[\d.]+/gu)?.map(Number) ?? [];
     assert.equal(channels.length, 3, `Expected opaque RGB, received ${color}`);
@@ -163,9 +163,9 @@ export async function checkPayments(page: Page, origin: string) {
   for (const key of ['focusedWeek', 'monthlyRetainer', 'executiveProject'] as const) {
     await openApp(page, origin, '/offer-summary/' + key, summaryTitle(key));
     const expectedUrl = key === 'executiveProject' ? '' : paymentConfig[offerPaymentPrices[key]]?.url ?? '';
-    assert.equal(await page.getByText('ادفع المقدم', { exact: true }).count(), expectedUrl ? 1 : 0);
+    assert.equal(await page.getByText('الدفع', { exact: true }).count(), expectedUrl ? 1 : 0);
     if (expectedUrl) {
-      const pay = page.getByRole('link', { name: 'ادفع المقدم', exact: true });
+      const pay = page.getByRole('link', { name: 'الدفع', exact: true });
       assert.equal(await pay.getAttribute('href'), expectedUrl);
       assert.equal(await pay.getAttribute('target'), '_blank');
     }

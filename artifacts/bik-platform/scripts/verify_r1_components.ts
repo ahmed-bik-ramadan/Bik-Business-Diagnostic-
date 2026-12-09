@@ -10,7 +10,10 @@ for (const value of [0, 25, 33, 44, 45, 69, 70, 100]) {
   }));
   assert.match(ring, new RegExp(`<bdi dir="ltr">${value}</bdi>`));
   assert.match(ring, /data-ring-tone="critical"/, 'Display does not infer status from the value');
-  assert.match(ring, /class="r1-ring-arc"/);
+  assert.match(ring, /class="r1-ring-track"/);
+  if (value === 0) assert.doesNotMatch(ring, /class="r1-ring-arc"/);
+  else assert.match(ring, /class="r1-ring-arc"/);
+  assert.doesNotMatch(ring, /<line\b/);
 }
 const gap = renderToStaticMarkup(React.createElement(ScoreRing, { label: 'بيانات غير كافية', tone: 'unknown' }));
 assert.match(gap, /stroke-dasharray="4 6"/);

@@ -8,7 +8,8 @@ import { checkConsultantPathways, checkDirectRoutes, checkFaq, checkOffers, chec
 import { strong, weak, type JourneyFixture } from './fixtures';
 import { checkAdminDivisions, checkSectorDialect, checkStorage, completeDialectPreview, completeJourney, startIntake } from './journey';
 import { universalQuestions } from '../../src/data/universalQuestions';
-import saudiBatch from '../../src/copy/saudi_universal_batch1.json';
+import { captureRingFixtures, checkWaveGeometry, presentationFixture } from './r3Presentation';
+import { runR3Journey, runR3Seed } from './r3Journey';
 
 const mobile = { width: 390, height: 844 };
 const desktop = { width: 1280, height: 800 };
@@ -17,7 +18,7 @@ type Viewport = typeof mobile;
 interface BrowserTest {
   name: string;
   viewport: Viewport;
-  run: (page: Page, origin: string) => Promise<string | void>;
+  run: (page: Page, origin: string, output: string) => Promise<string | void>;
 }
 
 function reportTest(fixture: JourneyFixture, viewport: Viewport, size: string): BrowserTest {
@@ -111,7 +112,7 @@ for (const [size, viewport] of [['mobile', mobile], ['desktop', desktop]] as con
     {
       name: 'dialect-saudi-' + size,
       viewport,
-      run: (page, origin) => completeDialectPreview(page, origin, strong, saudiBatch.items.u01.question),
+      run: (page, origin) => completeDialectPreview(page, origin, strong, originalOpening),
     },
     {
       name: 'dialect-egypt-' + size,
@@ -121,7 +122,7 @@ for (const [size, viewport] of [['mobile', mobile], ['desktop', desktop]] as con
     {
       name: 'intake-saudi-' + size,
       viewport,
-      run: (page, origin) => completeDialectPreview(page, origin, strong, saudiBatch.items.u01.question, 'ليش نسأل؟'),
+      run: (page, origin) => completeDialectPreview(page, origin, strong, originalOpening, 'لماذا نسأل'),
     },
     {
       name: 'intake-egypt-' + size,
@@ -136,8 +137,20 @@ for (const [size, viewport] of [['mobile', mobile], ['desktop', desktop]] as con
   );
 }
 
+tests.push(
+  {name:'r3-wave-geometry',viewport:mobile,run:checkWaveGeometry},
+  {name:'r3-ring-geometry',viewport:mobile,run:captureRingFixtures},
+  {name:'r3-complete-mobile',viewport:mobile,run:(p,o,d)=>runR3Journey(p,o,d,true)},
+  {name:'r3-complete-desktop',viewport:desktop,run:(p,o,d)=>runR3Journey(p,o,d,false)},
+);
+const seedTests: BrowserTest[] = Array.from({length:30},(_,i)=>({
+  name:'r3-seed-'+(i+1),viewport:i%2?desktop:mobile,
+  run:(page,origin)=>runR3Seed(page,origin,i+1),
+}));
+
 async function startPreview() {
   const index = await readFile(new URL('../../dist/index.html', import.meta.url), 'utf8');
+  const fixture = await presentationFixture(index);
   const deployment = JSON.parse(await readFile(new URL('../../../../vercel.json', import.meta.url), 'utf8')) as {
     rewrites: { source: string; destination: string }[];
   };
@@ -156,6 +169,12 @@ async function startPreview() {
         // Vite preview only rewrites GET/HEAD. Apply the repo's static rewrite to this POST so
         // Welcome exercises its real browser-only fallback, without a development Express server.
         middlewares.use((request, response, next) => {
+          if (request.url === '/__r3_presentation' || request.url === '/__r3_presentation.js') {
+            const javascript = request.url.endsWith('.js');
+            response.setHeader('Content-Type', javascript ? 'text/javascript' : 'text/html; charset=utf-8');
+            response.end(javascript ? fixture.script : fixture.html);
+            return;
+          }
           if (request.method !== 'POST' || request.url !== startPath) return next();
           response.setHeader('Content-Type', 'text/html; charset=utf-8');
           response.end(index);
@@ -175,7 +194,7 @@ function formatError(error: unknown) {
 
 async function runTest(browser: Browser, origin: string, test: BrowserTest, output: string) {
   const issues = new Set<string>();
-  const context = await browser.newContext({ viewport: test.viewport, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: test.viewport, hasTouch: test.viewport.width === 390, reducedMotion: 'reduce' });
   const screenshot = join(output, test.name + '.png');
   try {
     context.on('console', message => {
@@ -198,15 +217,17 @@ async function runTest(browser: Browser, origin: string, test: BrowserTest, outp
       body: '<title>Simulated WhatsApp handoff</title>',
     }));
 
+    await context.addInitScript('globalThis.__name ??= (callback) => callback;');
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     page.setDefaultNavigationTimeout(15000);
     let detail = '';
     try {
-      const result = await test.run(page, origin);
+      const result = await test.run(page, origin, output);
       if (typeof result === 'string') detail = result;
       await page.waitForLoadState('networkidle');
     } catch (error) {
+      if (process.env.BIK_E2E_DEBUG && error instanceof Error) console.error(error.stack);
       issues.add(formatError(error));
     }
     try {
@@ -241,12 +262,21 @@ async function main() {
     const server = await startPreview();
     try {
       const origin = 'http://127.0.0.1:' + (server.httpServer.address() as AddressInfo).port;
+      const filter = process.argv[2] ? new RegExp(process.argv[2], 'u') : null;
+      const regular = tests.filter(test => !filter || filter.test(test.name));
+      const seeds = seedTests.filter(test => !filter || filter.test(test.name));
+      const total = regular.length + seeds.length;
+      assert.ok(total > 0, 'No matching browser tests');
       let passed = 0;
-      for (const test of tests) {
+      for (const test of regular) {
         if (await runTest(browser, origin, test, output)) passed++;
       }
-      if (passed !== tests.length) process.exitCode = 1;
-      console.log(`TOTAL ${passed}/${tests.length} PASS in ${((performance.now() - start) / 1000).toFixed(1)}s`);
+      for (let i = 0; i < seeds.length; i += 4) {
+        const batch = await Promise.all(seeds.slice(i,i+4).map(test => runTest(browser, origin, test, output)));
+        passed += batch.filter(Boolean).length;
+      }
+      if (passed !== total) process.exitCode = 1;
+      console.log(`TOTAL ${passed}/${total} PASS in ${((performance.now() - start) / 1000).toFixed(1)}s`);
     } finally {
       await server.close();
     }

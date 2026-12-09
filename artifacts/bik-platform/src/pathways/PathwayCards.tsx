@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useId } from 'react';
 import type { PathwayCardContent } from './engine';
 
@@ -13,13 +14,13 @@ export default function PathwayCards({ pathways }: { pathways: readonly PathwayC
         {pathways.map(({ id, headline, meaning, action }) => (
           <article key={id} data-pathway-id={id} className="min-w-0 rounded-lg bg-[var(--sunk)] p-4 md:p-5">
             <h3 className="font-bold leading-7">{headline}</h3>
-            <p className="mt-2 break-words text-sm leading-7 text-[var(--text-2)]">{meaning}</p>
-            <p className="mt-4 text-xs font-bold text-[var(--text-2)]">ما نفعله</p>
-            <p className="mt-1 break-words text-sm leading-7 text-[var(--text-2)]">{action}</p>
+            <Paragraph className="mt-2 break-words text-sm leading-7 text-[var(--text-2)]">{meaning}</Paragraph>
+            <Paragraph className="mt-4 text-xs font-bold text-[var(--text-2)]">ما نفعله</Paragraph>
+            <Paragraph className="mt-1 break-words text-sm leading-7 text-[var(--text-2)]">{action}</Paragraph>
           </article>
         ))}
       </div>
-      <p className="mt-4 text-sm leading-7 text-[var(--text-2)]">هذه فرضيات نفحصها معك، وليست أحكاماً على شركتك.</p>
+      <Paragraph className="mt-4 text-sm leading-7 text-[var(--text-2)]">هذه فرضيات نفحصها معك، وليست أحكاماً على شركتك.</Paragraph>
     </section>
   );
 }

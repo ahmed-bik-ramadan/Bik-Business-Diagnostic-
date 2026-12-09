@@ -2,8 +2,8 @@ import { EXECUTIVE_PROJECT_USD, FOCUSED_WEEK_USD, MONTHLY_RETAINER_USD } from '.
 import type { OfferKey } from '../services/offerRecommendation';
 
 export const paymentConfig = {
-  "272": { url: "", depositUsd: 95.20 },
-  "499": { url: "", depositUsd: 174.65 },
+  "272": { url: "" },
+  "499": { url: "" },
   "5000": null,
 };
 

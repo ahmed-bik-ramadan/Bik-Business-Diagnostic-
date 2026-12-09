@@ -1,3 +1,4 @@
+import { Paragraph } from './SentenceText';
 import React, { useState } from 'react';
 import { platformCopy, formatPlatformCopy } from '../copy/platformCopy';
 import { useDiagnosticStore } from '../store/diagnosticStore';
@@ -5,7 +6,7 @@ import { FX_AS_OF, FX_RATES_PER_USD } from '../config/appConfig';
 import { caseStudies } from '../data/caseStudies';
 import { computeCostOfProblem, parseValueNumber, VALUE_ESTIMATE_LABEL, type ValueField } from '../services/valueModule/compute';
 import { sectorPool, selectValuePaths } from '../services/valueModule/sectorPools';
-import { currencyForCountry, currencyName, displayValueInput, formatValueAmount, formatValueNumber } from '../services/valueModule/currency';
+import { currencyForCountry, displayValueInput, formatValueAmount, formatValueNumber } from '../services/valueModule/currency';
 import { FINANCIAL_FIELDS, resolveValueFields, valueIdentity, valuePrefills, type ValueDrafts } from '../services/valueModule/prefill';
 import { VALUE_OFFERS, valueOfferRows } from '../services/valueModule/offers';
 
@@ -37,7 +38,7 @@ export default function CostOfProblem() {
         value={displayValueInput(raw)} data-testid={`value-field-${key}`} dir="rtl"
         onChange={event => { const text = event.target.value; setDrafts(previous => ({ ...previous, [key]: { text, basis: resolved.basis(key) } })); }}
         className="mt-1 block min-h-11 w-full rounded-lg border border-[var(--border-input)] bg-white p-3 text-lg leading-8! text-[var(--text)] " />
-      {invalid && key === 'margin' && <p id="value-margin-help" role="status" className="mt-1 text-sm">{platformCopy['value.needMargin']}</p>}
+      {invalid && key === 'margin' && <Paragraph id="value-margin-help" role="status" className="mt-1 text-sm">{platformCopy['value.needMargin']}</Paragraph>}
     </div>;
   };
   const pathResult = (index: number) => {
@@ -48,7 +49,7 @@ export default function CostOfProblem() {
       {row.status === 'needMargin' ? platformCopy['value.needMargin'] : row.amount === null ? platformCopy['value.notCalculated']
         : formatPlatformCopy('value.monthlyAmount', { amount: amount(row.amount) })}
     </output>
-      {result.overlapExcluded === row.path && <p className="mt-1 text-xs leading-5">لا يُجمع الأثران لأنهما يتقاطعان</p>}
+      {result.overlapExcluded === row.path && <Paragraph className="mt-1 text-xs leading-5">لا يُجمع الأثران لأنهما يتقاطعان</Paragraph>}
     </div>;
   };
 
@@ -58,11 +59,11 @@ export default function CostOfProblem() {
       <span className="rounded-full bg-[var(--sunk)] px-3 py-1 text-xs font-bold text-[var(--text-2)]">{platformCopy['value.badge']}</span>
       {result.noRevenue && <span className="basis-full text-sm" role="status">لم يُدخل إيراد، فنعرض الأولويات دون تقدير مالي</span>}
     </summary>
-    {identity.context && <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--text-2)]" data-testid="value-context">{identity.context}</p>}
-    <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">{platformCopy['value.intro']}</p>
+    {identity.context && <Paragraph className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--text-2)]" data-testid="value-context">{identity.context}</Paragraph>}
+    <Paragraph className="mt-2 text-sm leading-6 text-[var(--text-2)]">{platformCopy['value.intro']}</Paragraph>
     <div className="mt-3 grid grid-cols-2 items-end gap-3 md:grid-cols-3">
       {field('unitNet', formatPlatformCopy('value.unitNetLabel', { unit: platformCopy[pool.unit] }))}
-      {field('margin', formatPlatformCopy('value.marginLabel', { currency: currencyName(currency) }))}
+      {field('margin', formatPlatformCopy('value.marginLabel', { currency }))}
       {field('monthlyRevenue', platformCopy['value.revenueLabel'])}
     </div>
     <div className="mt-3 space-y-3" aria-live="polite" data-testid="value-paths">
@@ -80,25 +81,25 @@ export default function CostOfProblem() {
         {field('monthlyWaste', platformCopy[pool.waste])}{pathResult(2)}
       </div>}
     </div>
-    {result.inconsistentSales && <p className="mt-2 text-sm leading-6 text-[var(--text)]" role="status">الأرقام المدخلة لا تتسق؛ راجعها</p>}
+    {result.inconsistentSales && <Paragraph className="mt-2 text-sm leading-6 text-[var(--text)]" role="status">الأرقام المدخلة لا تتسق؛ راجعها</Paragraph>}
     {!result.noRevenue && <>
       <div className="mt-3 rounded-lg bg-[var(--sunk)] p-3 text-[var(--text-2)]" aria-live="polite" data-testid="value-totals">
-        <p className="text-sm font-bold leading-6">{platformCopy['value.totalLabel']}: <output data-testid="value-total">{amount(result.total)}</output></p>
-        <p className="mt-1 text-xs leading-5" data-testid="value-yearly">{result.yearly === null ? platformCopy['value.notCalculated'] : formatPlatformCopy('value.yearly', { amount: amount(result.yearly) })}</p>
-        {result.capped && <p className="mt-2 text-xs leading-5 text-[var(--text)]" data-testid="value-cap">{platformCopy['value.capNote']}</p>}
+        <Paragraph className="text-sm font-bold leading-6">{platformCopy['value.totalLabel']}: <output data-testid="value-total">{amount(result.total)}</output></Paragraph>
+        <Paragraph className="mt-1 text-xs leading-5" data-testid="value-yearly">{result.yearly === null ? platformCopy['value.notCalculated'] : formatPlatformCopy('value.yearly', { amount: amount(result.yearly) })}</Paragraph>
+        {result.capped && <Paragraph className="mt-2 text-xs leading-5 text-[var(--text)]" data-testid="value-cap">{platformCopy['value.capNote']}</Paragraph>}
       </div>
-      <p className="mt-3 text-sm font-bold leading-6">{platformCopy['value.offersIntro']}</p>
+      <Paragraph className="mt-3 text-sm font-bold leading-6">{platformCopy['value.offersIntro']}</Paragraph>
       <div className="mt-2 space-y-2 text-xs leading-5 text-[var(--text-2)]" data-testid="value-offers">
-        {valueOfferRows(result.total, currency, comparisonOffers).map(row => <p key={row.key} data-testid={`value-offer-${row.key}`}>{row.text}</p>)}
+        {valueOfferRows(result.total, currency, comparisonOffers).map(row => <Paragraph key={row.key} data-testid={`value-offer-${row.key}`}>{row.text}</Paragraph>)}
       </div>
-      <p className="mt-2 text-xs leading-5 text-[var(--text-2)]" data-testid="value-fx-note">{formatPlatformCopy('value.fxNote', {
-        rate: formatValueNumber(FX_RATES_PER_USD[currency], 4), currency: `${currencyName(currency)} (${VALUE_ESTIMATE_LABEL})`, date: FX_AS_OF
-      })}</p>
+      <Paragraph className="mt-2 text-xs leading-5 text-[var(--text-2)]" data-testid="value-fx-note">{formatPlatformCopy('value.fxNote', {
+        rate: formatValueNumber(FX_RATES_PER_USD[currency], 4), currency: `${currency} (${VALUE_ESTIMATE_LABEL})`, date: FX_AS_OF
+      })}</Paragraph>
     </>}
     {examples.map((example, index) => <div key={index} className="mt-3 rounded-lg bg-[var(--sunk)] p-3 text-sm leading-6" data-testid="value-case-study">
-      <p className="font-bold">{platformCopy['value.caseTitle']}</p><p>{example.beforeAfter}</p>
-      <p>{formatPlatformCopy('value.caseMonths', { months: formatValueNumber(example.months) })}</p><p>{example.note}</p>
+      <Paragraph className="font-bold">{platformCopy['value.caseTitle']}</Paragraph><Paragraph>{example.beforeAfter}</Paragraph>
+      <Paragraph>{formatPlatformCopy('value.caseMonths', { months: formatValueNumber(example.months) })}</Paragraph><Paragraph>{example.note}</Paragraph>
     </div>)}
-    <p className="mt-2 text-xs leading-5 text-[var(--text-2)]">{platformCopy['value.disclaimer']}</p>
+    <Paragraph className="mt-2 text-xs leading-5 text-[var(--text-2)]">{platformCopy['value.disclaimer']}</Paragraph>
   </details>;
 }

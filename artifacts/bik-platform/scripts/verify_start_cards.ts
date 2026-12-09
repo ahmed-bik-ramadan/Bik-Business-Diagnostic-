@@ -62,6 +62,7 @@ function component(file: string, additions: Record<string, unknown> = {}) {
     'lucide-react': new Proxy({}, { get: (_target, key) => String(key) }),
     'react-router-dom': { useNavigate: () => (route: string) => routes.push(route), Link: 'a' },
     '../components/Faq': { __esModule: true, default: 'faq' },
+    '../components/SentenceText': { Paragraph: 'p', SentenceText: 'span' },
     '../components/design/GlassIcon': { GlassIcon: 'glass-icon' },
     '../copy/platformCopy': { platformCopy, formatPlatformCopy },
     '../store/diagnosticStore': { useDiagnosticStore: hookedStore },

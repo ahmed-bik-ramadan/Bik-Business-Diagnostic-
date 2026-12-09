@@ -60,16 +60,8 @@ export function ScoreRing({ value, label, tone = 'brand', size = 'medium', empty
         ? <circle className="r1-ring-empty" cx="170" cy="170" r={radius} strokeDasharray="4 6" />
         : <>
           <circle className="r1-ring-track" cx="170" cy="170" r={radius} />
-          <circle className="r1-ring-arc" ref={arc} cx="170" cy="170" r={radius} transform="rotate(-90 170 170)"
-            strokeDasharray={circumference} strokeDashoffset={offset(value)} />
-          {[45, 70].map(mark => {
-            const angle = (mark / 100 * 360 - 90) * Math.PI / 180;
-            const x = Math.cos(angle), y = Math.sin(angle);
-            return <g key={mark}>
-              <line x1={170 + x * 140} x2={170 + x * 150} y1={170 + y * 140} y2={170 + y * 150} />
-              {size === 'large' && <text x={170 + x * 158} y={174 + y * 158} textAnchor="middle" direction="ltr">{mark}</text>}
-            </g>;
-          })}
+          {value > 0 && <circle className="r1-ring-arc" ref={arc} cx="170" cy="170" r={radius} transform="rotate(-90 170 170)"
+            strokeDasharray={circumference} strokeDashoffset={offset(value)} />}
         </>}
     </svg>
     <span className="r1-ring-center" aria-hidden="true">
@@ -79,13 +71,13 @@ export function ScoreRing({ value, label, tone = 'brand', size = 'medium', empty
   </div>;
 }
 
-export function ProgressRing({ value, label }: { value: number; label: string }) {
+export function ProgressRing({ value, label, labelledBy }: { value: number; label?: string; labelledBy?: string }) {
   return <div className="r1-ring r1-ring--progress" role="progressbar" aria-label={label}
-    aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+    aria-labelledby={labelledBy} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
     <svg viewBox="0 0 340 340" aria-hidden="true" focusable="false">
       <circle className="r1-ring-track" cx="170" cy="170" r={radius} />
-      <circle className="r1-ring-arc" cx="170" cy="170" r={radius} transform="rotate(-90 170 170)"
-        strokeDasharray={circumference} strokeDashoffset={offset(value)} />
+      {value > 0 && <circle className="r1-ring-arc" cx="170" cy="170" r={radius} transform="rotate(-90 170 170)"
+        strokeDasharray={circumference} strokeDashoffset={offset(value)} />}
     </svg>
     <bdi className="r1-ring-center" dir="ltr" aria-hidden="true">{value}%</bdi>
   </div>;

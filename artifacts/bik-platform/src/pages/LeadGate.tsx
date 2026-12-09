@@ -1,3 +1,4 @@
+import { Paragraph, SentenceText } from '../components/SentenceText';
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react';
@@ -46,7 +47,7 @@ export default function LeadGate() {
   }, [report, navigate]);
 
   if (!report?.dual_layer) {
-    return <main className="min-h-[100dvh] grid place-items-center bg-[var(--bg)] p-6" dir="rtl"><p role="status">تجري استعادة المعاينة التشخيصية…</p></main>;
+    return <main className="min-h-[100dvh] grid place-items-center bg-[var(--bg)] p-6" dir="rtl"><Paragraph role="status">تجري استعادة المعاينة التشخيصية…</Paragraph></main>;
   }
 
   const submit = (event: React.FormEvent) => {
@@ -134,9 +135,9 @@ export default function LeadGate() {
       <div className="r1-work space-y-5 py-8 md:py-12">
         <button type="button" onClick={() => navigate('/questionnaire')} className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-2)] hover:text-[var(--text)]" data-testid="back-to-questionnaire"><ArrowRight size={16} /> رجوع لتعديل إجاباتي</button>
         <div className="max-w-2xl">
-          <p className="text-xs font-bold text-[var(--text-2)]">معاينة قبل القرار</p>
+          <Paragraph className="text-xs font-bold text-[var(--text-2)]">معاينة قبل القرار</Paragraph>
           <h1 className="mt-3 font-display text-3xl font-bold leading-tight md:text-4xl">تشخيصك جاهز. بقيت خطوة واحدة لفتحه</h1>
-          <p className="mt-3 leading-8 text-[var(--text-2)]">ما رأيته حتى الآن هو غرفة الانتظار، والتقرير الكامل ينتظر خلف الباب: الأصل الجذري للمشكلة، وكلفة الوضع الحالي بحسب أرقامك، وأول خطوة تستحق أن تُدار. وهو تقرير لا يُستعار: يبقى لديك في محادثة واتساب، ترجع إليه كلما تحركت شركتك. وفي مكالمتكما، يقرأه أ/ أحمد قبل المكالمة، فيمضي وقتك كله في شركتك لا في التعارف.</p>
+          <Paragraph className="mt-3 leading-8 text-[var(--text-2)]">ما رأيته حتى الآن هو غرفة الانتظار، والتقرير الكامل ينتظر خلف الباب: الأصل الجذري للمشكلة، وكلفة الوضع الحالي بحسب أرقامك، وأول خطوة تستحق أن تُدار. وهو تقرير لا يُستعار: يبقى لديك في محادثة واتساب، ترجع إليه كلما تحركت شركتك. وفي مكالمتكما، يقرأه أ/ أحمد قبل المكالمة، فيمضي وقتك كله في شركتك لا في التعارف.</Paragraph>
         </div>
         <LockedPreview
           questionCount={(questionHistory || []).filter(entry => entry.status === 'answered' || entry.status === 'skipped').length}
@@ -147,11 +148,11 @@ export default function LeadGate() {
             <ShieldCheck className="mt-1 shrink-0 text-[var(--text-2)]" size={23} />
             <div>
               <h2 className="font-display text-2xl font-bold">خطوتك الأخيرة: بيانات تفتح الباب</h2>
-              <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">هذه البيانات تبقى في متصفحك ولا يستقبلها خادم BIK؛ وتُضاف إلى رسالة واتساب التي ترسلها أنت إلى أ/ أحمد.</p>
+              <Paragraph className="mt-2 text-sm leading-7 text-[var(--text-2)]">هذه البيانات تبقى في متصفحك ولا يستقبلها خادم BIK؛ وتُضاف إلى رسالة واتساب التي ترسلها أنت إلى أ/ أحمد.</Paragraph>
             </div>
           </div>
           <div className="mt-5 rounded-lg bg-[var(--sunk)] p-4">
-            <p className="text-sm font-bold text-[var(--text)]">كيف تعمل الخطوة</p>
+            <Paragraph className="text-sm font-bold text-[var(--text)]">كيف تعمل الخطوة</Paragraph>
             <ol className="mt-2 space-y-2 text-sm leading-7 text-[var(--text-2)]">
               <li className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--cta-2)] text-[11px] font-bold text-[var(--text-2)]" aria-hidden="true">1</span>تُجهَّز أجزاء تقريرك، جاهزة للإرسال من جهازك أنت لا من هنا.</li>
               <li className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--cta-2)] text-[11px] font-bold text-[var(--text-2)]" aria-hidden="true">2</span>تفتح واتساب وترسلها بنفسك إلى أ/ أحمد، جزءاً جزءاً.</li>
@@ -178,18 +179,21 @@ export default function LeadGate() {
             </label>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-input)] bg-[var(--sunk)] p-4 text-sm leading-7">
               <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--cta)]" />
-              <span>أوافق صراحةً على تجهيز التقرير وإتاحة فتح أجزائه في واتساب كي أشاركها بنفسي مع المستشار. أفهم أن فتح واتساب لا يرسل الرسالة تلقائياً، وأن BIK لا يؤكد الإرسال أو الاستلام.</span>
+              <span><SentenceText>أوافق صراحةً على تجهيز التقرير وإتاحة فتح أجزائه في واتساب كي أشاركها بنفسي مع المستشار. أفهم أن فتح واتساب لا يرسل الرسالة تلقائياً، وأن BIK لا يؤكد الإرسال أو الاستلام.</SentenceText></span>
             </label>
             <div className="flex flex-wrap gap-x-5 text-sm font-semibold text-[var(--text-2)]">
               <a href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">سياسة الخصوصية</a>
               <a href="/terms" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">الشروط</a>
             </div>
-            {error && <p id="lead-error" role="alert" className="text-sm font-semibold text-[var(--text)]">{error}</p>}
+            {error && <Paragraph id="lead-error" role="alert" className="text-sm font-semibold text-[var(--text)]">{error}</Paragraph>}
               <button type="submit" disabled={!consent} className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--cta)] px-5 py-4 font-bold text-white transition hover:bg-[var(--cta-hover)] disabled:cursor-not-allowed disabled:opacity-50 md:w-auto">
               {hasExistingConsent ? 'متابعة الجزء الذي توقفت عنده' : 'متابعة إلى تجهيز التقرير'} <ArrowLeft size={18} />
             </button>
           </form>
-          <p className="mt-5 flex items-center gap-2 border-t border-[var(--border-input)] pt-4 text-xs leading-6 text-[var(--text-2)]"><LockKeyhole size={14} /> تبقى إجاباتك في متصفحك أثناء الجلسة وتُمحى بإغلاق الصفحة، وما تُرسله يبقى في محادثة واتساب بينك وبين أحمد. لا تُرسل أرقام حسابات بنكية أو بيانات بطاقات.</p>
+          <p className="mt-5 flex items-start gap-2 border-t border-[var(--border-input)] pt-4 text-xs leading-6 text-[var(--text-2)]">
+            <LockKeyhole size={14} className="mt-1 shrink-0" />
+            <span><SentenceText>تبقى إجاباتك في متصفحك أثناء الجلسة وتُمحى بإغلاق الصفحة، وما تُرسله يبقى في محادثة واتساب بينك وبين أحمد. لا تُرسل أرقام حسابات بنكية أو بيانات بطاقات.</SentenceText></span>
+          </p>
         </section>
       </div>
     </main>

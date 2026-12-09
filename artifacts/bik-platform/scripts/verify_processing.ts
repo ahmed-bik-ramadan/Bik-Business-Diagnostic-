@@ -31,13 +31,13 @@ function mount(generate: () => Promise<unknown>, redirect: string | null = null)
       return [state, (next: any) => { state = typeof next === 'function' ? next(state) : next; }];
     },
     useEffect: (run: Effect, deps: unknown[]) => { stageEffect = { run, deps }; },
-    lazy: () => "processing-logo",
-    Suspense: "suspense"
   };
   const dependencies: Record<string, unknown> = {
     react,
     'react-router-dom': { useNavigate: () => navigate },
     'lucide-react': { AlertCircle: 'alert-circle', Check: 'check', RefreshCw: 'refresh' },
+    '../components/design/ScoreRing': { ProgressRing: 'progress-ring' },
+    '../components/SentenceText': { Paragraph: 'p' },
     '../store/diagnosticStore': { useDiagnosticStore: { getState: () => ({ setField: (key: string, value: unknown) => { assigned[key] = value; } }) } },
     '../services/diagnose': { generateDiagnosticReport: generate },
     '../services/reviewContent': { processingReviewRedirect: () => redirect },
@@ -65,9 +65,9 @@ function mount(generate: () => Promise<unknown>, redirect: string | null = null)
 
 function checkView(tree: Node[], progress: number | null, step?: number) {
   const error = tree.find(node => node.props['data-testid'] === 'processing-error');
-  const bar = tree.find(node => node.props.role === 'progressbar');
+  const bar = tree.find(node => node.type === 'progress-ring');
   assert.equal(Boolean(error), progress === null, 'only the error state contains error markup');
-  assert.equal(bar?.props['aria-valuenow'], progress ?? undefined);
+  assert.equal(bar?.props.value, progress ?? undefined);
   if (progress === null) {
     assert.ok(nodes(error).some(node => node.children.includes('تعذّر إكمال التحليل. حاول مرة أخرى، أو تواصل مع المستشار مباشرة.')));
     return;
@@ -76,8 +76,9 @@ function checkView(tree: Node[], progress: number | null, step?: number) {
   assert.deepEqual(items.map(node => node.children.at(-1)), stages);
   assert.equal(items.findIndex(node => node.props['aria-current'] === 'step'), step ?? -1);
   assert.equal(tree.filter(node => node.type === 'check').length, step ?? 4);
-  assert.equal(bar?.props.className, 'sr-only', 'progressbar remains accessible without the old visual bar');
-  assert.ok(tree.some(node => node.type === 'processing-logo' && node.props.durationMs === 6000));
+  assert.equal(bar?.props.labelledBy, 'processing-title');
+  assert.ok(tree.some(node => node.type === 'img' && node.props.src === '/assets/brand/bik-royal-light.webp'));
+  assert.ok(tree.every(node => !['canvas', 'processing-logo'].includes(node.type)));
 }
 
 mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 0 });

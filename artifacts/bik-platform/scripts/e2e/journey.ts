@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import type { Locator, Page } from 'playwright-core';
 import { universalQuestions } from '../../src/data/universalQuestions';
-import { loadSaudiSectorQuestions, localizeQuestion } from '../../src/copy/dialectQuestions';
 import { intakeCopy } from '../../src/copy/intakeCopy';
-import { dialectForCountry } from '../../src/services/dialect';
 import { currencyForCountry, type ValueCurrency } from '../../src/services/valueModule/currency';
 import { getSectorQuestions } from '../../src/data/sectorRegistry';
 import adminDivisions from '../../src/data/adminDivisions.json';
-import saudiSectors from '../../src/copy/saudi_sectors.json';
 import type { QuestionDefinition } from '../../src/types/adaptiveDiagnostic';
 import { normalizedOmanPhone, omanPhone, visitorName, type Answer, type JourneyFixture } from './fixtures';
 
@@ -21,17 +18,25 @@ function button(scope: Page | Locator, name: string) {
 interface IntakeTestOptions {
   legacyCurrency?: ValueCurrency;
   expectedWhy?: string;
+  mode?: 'analysis' | 'crisis';
+  depth?: 'quick' | 'deep';
+  audit?: (page: Page) => Promise<void>;
 }
 
 export async function startIntake(page: Page, origin: string, fixture: JourneyFixture, options: IntakeTestOptions = {}) {
   await page.goto(origin + '/');
-  await page.getByTestId('start-analysis').click();
+  await options.audit?.(page);
+  await page.getByTestId(options.mode === 'crisis' ? 'start-crisis' : 'start-analysis').click();
   await page.waitForURL('**/sector-select');
   await page.getByRole('textbox').fill(fixture.subsector);
+  await options.audit?.(page);
   await page.getByRole('button').filter({
     has: page.getByText(fixture.subsector, { exact: true }),
   }).click();
-  await button(page, 'ابدأ التشخيص السريع').click();
+  const depth = button(page, options.depth === 'deep' ? 'ابدأ التشخيص المالي العميق' : 'ابدأ التشخيص السريع');
+  await depth.waitFor();
+  await options.audit?.(page);
+  await depth.click();
   await page.waitForURL('**/company-intake');
 
   const identity = page.locator('section').first();
@@ -53,7 +58,7 @@ export async function startIntake(page: Page, origin: string, fixture: JourneyFi
     assert.equal(await why.textContent(), options.expectedWhy, 'Section 2 renders the expected locale');
   }
 
-  const copy = intakeCopy(dialectForCountry(fixture.country));
+  const copy = intakeCopy('fusha');
   const groupLabels = {
     'finance.breakEvenChoice': copy.text('finance.breakEven'),
     'finance.debtChoice': copy.text('finance.hasDebt'),
@@ -68,6 +73,7 @@ export async function startIntake(page: Page, origin: string, fixture: JourneyFi
       sessionStorage.setItem('bik_universal_answers', JSON.stringify({ u35: currency }));
     }, options.legacyCurrency);
   }
+  await options.audit?.(page);
   await button(page, copy.text('form.submit')).click();
   await page.waitForURL('**/questionnaire');
   await page.locator(questionCard).getByRole('heading', { level: 1 }).waitFor();
@@ -111,14 +117,56 @@ async function answerQuestion(card: Locator, question: QuestionDefinition, answe
   await button(card, 'متابعة').click();
 }
 
-async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?: string) {
-  const dialect = dialectForCountry(fixture.country);
-  const sectorOverlay = dialect === 'saudi' ? await loadSaudiSectorQuestions() : undefined;
+type WaveMode = 'mouse' | 'touch' | 'keyboard' | 'untouched';
+
+interface JourneyOptions extends IntakeTestOptions {
+  waves?: WaveMode[];
+  reloadAndBack?: boolean;
+  seen?: Set<string>;
+  types?: Set<QuestionDefinition['type']>;
+}
+
+async function answerWave(page: Page, card: Locator, mode: WaveMode) {
+  const range = card.getByRole('slider');
+  await range.scrollIntoViewIfNeeded();
+  const before = await range.inputValue();
+  if (mode === 'keyboard') await range.press('End');
+  if (mode === 'mouse' || mode === 'touch') {
+    const box = await range.boundingBox();
+    assert.ok(box);
+    const start = { x: box.x + box.width * 0.8, y: box.y + box.height / 2 };
+    const end = { x: box.x + box.width * 0.3, y: start.y };
+    if (mode === 'mouse') {
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x, end.y, { steps: 8 });
+      await page.mouse.up();
+    } else {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await session.detach();
+    }
+  }
+  const value = await range.inputValue();
+  if (mode === 'untouched') assert.equal(value, before);
+  else assert.notEqual(value, before, `Wave must respond to ${mode}`);
+  const go = button(card, 'متابعة');
+  assert.equal(await go.isEnabled(), true, `Continue with ${mode}`);
+  await go.click();
+  return Number(value);
+}
+
+export async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?: string, options: JourneyOptions = {}) {
   const originals = [
     ...universalQuestions.map(question => ({ ...question, label: question.label ?? question.question })),
-    ...getSectorQuestions(fixture.sector, fixture.subsector),
+    ...getSectorQuestions(fixture.sector, fixture.subsector, options.depth === 'deep'),
   ];
-  const catalog = originals.map(question => localizeQuestion(question, dialect, sectorOverlay));
+  const catalog = originals;
+  const submitted: Record<string, Answer> = {};
+  const waves = [...(options.waves ?? [])];
+  let revisited = false;
   const normalize = (title: string) => title.trim().replace(/\s+/gu, ' ');
   const answered = new Set<string>();
   const card = page.locator(questionCard);
@@ -127,11 +175,19 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?:
     const matches = catalog.filter(question => normalize(question.question ?? '') === heading);
     assert.equal(matches.length, 1, `Expected one question for: ${heading}`);
     const question = matches[0];
+    await options.audit?.(page);
+    options.seen?.add(question.id);
+    options.types?.add(question.type);
     if (question.id === stopAt) return answered.size;
     assert.notEqual(question.id, 'u35', 'Automatic currency is excluded from the questionnaire');
     assert.ok(!answered.has(question.id), `Question ${question.id} repeated`);
     assert.ok(Object.hasOwn(fixture.answers, question.id), `Missing scripted answer for ${question.id}`);
-    await answerQuestion(card, question, fixture.answers[question.id]);
+    const waveMode = question.type === 'slider' ? waves.shift() : undefined;
+    if (waveMode) submitted[question.id] = await answerWave(page, card, waveMode);
+    else {
+      submitted[question.id] = fixture.answers[question.id];
+      await answerQuestion(card, question, submitted[question.id]);
+    }
     answered.add(question.id);
 
     await page.waitForFunction(({ selector, previous }) => {
@@ -139,7 +195,24 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?:
       const title = document.querySelector(selector + ' h1')?.textContent?.trim().replace(/\s+/gu, ' ');
       return Boolean(title && title !== previous);
     }, { selector: questionCard, previous: heading });
+
+    if (options.reloadAndBack && !revisited) {
+      revisited = true;
+      const next = normalize(await card.getByRole('heading', { level: 1 }).innerText());
+      const prior = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)!).state.universalAnswers, storeKey);
+      await page.reload();
+      await card.getByRole('heading', { name: next, exact: true }).waitFor();
+      await page.evaluate(() => history.back());
+      await card.getByRole('heading', { name: heading, exact: true }).waitFor();
+      await page.evaluate(stale => sessionStorage.setItem('bik_universal_answers', JSON.stringify(stale)), prior);
+      await page.reload();
+      await card.getByRole('heading', { name: heading, exact: true }).waitFor();
+      const canonical = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)!).state.universalAnswers, storeKey);
+      assert.equal(canonical[question.id], undefined, 'An older recovery copy cannot undo browser Back');
+      answered.delete(question.id);
+    }
   }
+  assert.deepEqual(waves, [], 'Every requested real input method reached Continue');
   assert.equal(stopAt, undefined, `Reached review without showing ${stopAt}`);
   await page.waitForURL('**/review/1');
   const { questionHistory: history, universalAnswers, intakeAnswers } = await page.evaluate(key => {
@@ -157,7 +230,7 @@ async function answerQuestionnaire(page: Page, fixture: JourneyFixture, stopAt?:
   assert.deepEqual(history.filter(entry => entry.status !== 'answered'), []);
   assert.deepEqual(history.map(entry => entry.questionId).sort(), [...answered].sort());
   for (const entry of history) {
-    assert.deepEqual(entry.answerValue, fixture.answers[entry.questionId], entry.questionId);
+    assert.deepEqual(entry.answerValue, submitted[entry.questionId], entry.questionId);
     const canonical = originals.find(question => question.id === entry.questionId);
     assert.ok(canonical);
     assert.equal(entry.questionText, canonical.question, `${entry.questionId}: saved question uses the original wording`);
@@ -185,12 +258,15 @@ declare global {
   }
 }
 
-async function confirmReviewsAndWatchProcessing(page: Page) {
+async function confirmReviewsAndWatchProcessing(page: Page, audit?: JourneyOptions['audit']) {
   for (const step of [1, 2]) {
     await page.waitForURL('**/review/' + step);
+    if (step === 1) await page.getByRole('progressbar').and(page.locator('[aria-valuenow="100"]')).waitFor();
+    await audit?.(page);
     await page.getByTestId('review-yes').click();
   }
   await page.waitForURL('**/review/3');
+  await audit?.(page);
 
   await page.evaluate(() => {
     const errorSelector = '[data-testid="processing-error"]';
@@ -230,6 +306,8 @@ async function confirmReviewsAndWatchProcessing(page: Page) {
   });
 
   await page.getByTestId('review-yes').click();
+  await page.locator('#processing-title').waitFor();
+  await audit?.(page);
   await page.waitForFunction(() => {
     const monitor = window.bikProcessingMonitor;
     return monitor?.sawError || monitor?.exited !== undefined;
@@ -252,9 +330,10 @@ async function confirmReviewsAndWatchProcessing(page: Page) {
   return Math.round(elapsed);
 }
 
-async function useLeadGate(page: Page, origin: string, company: string) {
+async function useLeadGate(page: Page, origin: string, company: string, audit?: JourneyOptions['audit']) {
   const gate = page.locator('main form');
   await gate.waitFor();
+  await audit?.(page);
   assert.equal(await gate.getByRole('textbox', { name: 'اسم الشركة أو النشاط' }).inputValue(), company);
 
   for (const [path, title] of [['/privacy', 'سياسة الخصوصية'], ['/terms', 'الشروط']]) {
@@ -265,6 +344,7 @@ async function useLeadGate(page: Page, origin: string, company: string) {
     await tab.waitForURL(origin + path);
     await tab.getByRole('heading', { name: title, exact: true, level: 1 }).waitFor();
     await tab.waitForLoadState('load');
+    await audit?.(tab);
     await tab.close();
     assert.equal(new URL(page.url()).pathname, '/lead-gate');
   }
@@ -287,11 +367,12 @@ async function useLeadGate(page: Page, origin: string, company: string) {
   assert.equal(accepted, normalizedOmanPhone);
 }
 
-async function completeTransfer(page: Page) {
+async function completeTransfer(page: Page, audit?: JourneyOptions['audit']) {
   const openWhatsApp = page.getByTestId('open-whatsapp');
   const acknowledge = page.getByTestId('acknowledge-part');
   const parts = page.getByRole('list', { name: 'حالة كل جزء' }).getByRole('listitem');
   await parts.first().waitFor();
+  await audit?.(page);
   const count = await parts.count();
   for (let index = 0; index < count; index++) {
     const [tab] = await Promise.all([page.waitForEvent('popup'), openWhatsApp.click()]);
@@ -305,12 +386,13 @@ async function completeTransfer(page: Page) {
   await page.getByTestId('consultant-cta').waitFor();
 }
 
-export async function completeJourney(page: Page, origin: string, fixture: JourneyFixture) {
-  await startIntake(page, origin, fixture);
-  const answers = await answerQuestionnaire(page, fixture);
-  const processingMs = await confirmReviewsAndWatchProcessing(page);
-  await useLeadGate(page, origin, fixture.company);
-  await completeTransfer(page);
+export async function completeJourney(page: Page, origin: string, fixture: JourneyFixture, options: JourneyOptions = {}) {
+  await startIntake(page, origin, fixture, options);
+  const answers = await answerQuestionnaire(page, fixture, undefined, options);
+  const processingMs = await confirmReviewsAndWatchProcessing(page, options.audit);
+  await useLeadGate(page, origin, fixture.company, options.audit);
+  await completeTransfer(page, options.audit);
+  await options.audit?.(page);
   const reportTitle = page.getByRole('heading', { level: 1 });
   assert.ok((await reportTitle.innerText()).includes(fixture.company), 'The generated report names the test company');
   return { answers, processingMs };
@@ -333,48 +415,20 @@ export async function completeDialectPreview(page: Page, origin: string, fixture
 export async function checkSectorDialect(page: Page, origin: string, fixture: JourneyFixture) {
   const original = getSectorQuestions(fixture.sector, fixture.subsector).find(question => question.id === 'h01');
   assert.ok(original);
-  const isSaudi = fixture.dialect === 'saudi';
   const sectorChunk = /\/assets\/saudi_sectors-[^/]+\.js$/u;
   let requests = 0;
   page.on('request', request => {
     if (sectorChunk.test(new URL(request.url()).pathname)) requests++;
   });
-  let releaseChunk!: () => void;
-  const holdChunk = new Promise<void>(resolve => { releaseChunk = resolve; });
-  if (isSaudi) {
-    await page.route(sectorChunk, async route => {
-      await holdChunk;
-      await route.continue();
-    });
-  }
-
-  try {
-    await Promise.all([
-      startIntake(page, origin, fixture),
-      isSaudi ? page.waitForRequest(sectorChunk) : undefined,
-    ]);
-    const reachH01 = answerQuestionnaire(page, fixture, 'h01');
-    if (isSaudi) {
-      // Universal questions must work without the chunk. The first sector question must wait for it.
-      await Promise.all([reachH01, (async () => {
-        await page.getByText('جارٍ تحميل صفحة BIK…', { exact: true }).waitFor({ timeout: 30000 });
-        assert.equal(await page.getByRole('heading', { name: original.question, exact: true }).isVisible(), false);
-        releaseChunk();
-      })()]);
-    } else {
-      await reachH01;
-    }
-
-    const card = page.locator(questionCard);
-    const expected = isSaudi ? saudiSectors.items.h01.question : original.question;
-    assert.equal(await card.getByRole('heading', { level: 1 }).textContent(), expected);
-    assert.equal(await card.getByText('%', { exact: true }).count(), 1, 'The slider keeps its original unit');
-    await page.waitForLoadState('networkidle');
-    assert.equal(requests, isSaudi ? 1 : 0);
-    return `country=${fixture.country} h01=visible sectorChunkRequests=${requests}`;
-  } finally {
-    releaseChunk();
-  }
+  await startIntake(page, origin, fixture);
+  await answerQuestionnaire(page, fixture, 'h01');
+  const card = page.locator(questionCard);
+  assert.equal(await card.getByRole('heading', { level: 1 }).textContent(), original.question);
+  assert.equal(await card.getByText('%', { exact: true }).count(), 1, 'The slider keeps its original unit');
+  assert.equal(await page.getByTestId('questionnaire-dialect').count(), 0);
+  await page.waitForLoadState('networkidle');
+  assert.equal(requests, 0, 'The archived localized sector chunk is not requested by the standard Arabic UI');
+  return `country=${fixture.country} h01=canonical sectorChunkRequests=${requests}`;
 }
 
 export async function checkAdminDivisions(page: Page, origin: string) {

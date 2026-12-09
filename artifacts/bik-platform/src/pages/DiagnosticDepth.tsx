@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useEffect } from 'react';
 import { ProgressRing } from '../components/design/ScoreRing';
 import { useNavigate } from 'react-router-dom';
@@ -49,9 +50,9 @@ const DiagnosticDepth: React.FC = () => {
         {/* Header */}
         <div className="mb-10 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-text-dark mb-3 font-display">اختر عمق التشخيص</h1>
-          <p className="text-[var(--text-2)] text-lg max-w-lg mx-auto">
+          <Paragraph className="text-[var(--text-2)] text-lg max-w-lg mx-auto">
             حدد مستوى التفاصيل والأدوات التي تريد استخدامها لفحص أداء شركتك
-          </p>
+          </Paragraph>
         </div>
 
         {/* Depth Cards Grid */}
@@ -75,9 +76,9 @@ const DiagnosticDepth: React.FC = () => {
               </div>
 
               <h2 className="text-2xl font-bold text-text-dark mb-2 font-display">تشخيص سريع</h2>
-              <p className="text-slate-500 text-sm mb-6 leading-relaxed">
+              <Paragraph className="text-slate-500 text-sm mb-6 leading-relaxed">
                 قراءة أولية خلال عدة دقائق، دون حاجة إلى أرقام مالية دقيقة
-              </p>
+              </Paragraph>
 
               <ul className="space-y-3 mb-8">
                 <li className="flex items-start gap-2 text-sm text-slate-600">
@@ -126,9 +127,9 @@ const DiagnosticDepth: React.FC = () => {
               <h2 className="text-2xl font-bold text-text-dark mb-2 flex items-center gap-2 font-display">
                 <span>تشخيص مالي عميق</span>
               </h2>
-              <p className="text-slate-500 text-sm mb-6 leading-relaxed">
+              <Paragraph className="text-slate-500 text-sm mb-6 leading-relaxed">
                 8-10 دقائق — يراجع المدخلات المالية والنطاقات المتاحة بعملتك
-              </p>
+              </Paragraph>
 
               <ul className="space-y-3 mb-8">
                 <li className="flex items-start gap-2 text-sm text-slate-700 font-medium">

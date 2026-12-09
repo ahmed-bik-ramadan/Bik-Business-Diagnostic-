@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useState, useEffect, useRef } from 'react';
 import { WaveSlider } from '../components/design/WaveSlider';
 import { ProgressRing } from '../components/design/ScoreRing';
@@ -11,8 +12,7 @@ import { sectorQuestions } from '../data/sectorQuestions';
 import { DEEP_TIER_QUESTIONS } from '../data/sectorFinancialTaxonomy';
 import { deltaQuestions } from '../data/deltaQuestions';
 import { toastMessages } from '../data/toastMessages';
-import { dialectForCountry, questionnaireCopy, DIALECT_NAMES } from '../services/dialect';
-import { loadSaudiSectorQuestions, localizeQuestion } from '../copy/dialectQuestions';
+import { questionnaireCopy } from '../services/dialect';
 import { saveProgress, trackEvent } from '../services/supabase';
 import { getNextAdaptiveQuestion } from '../services/adaptiveDiagnosticEngine';
 import { normalizeMultiChoice, validateQuestionAnswer } from '../services/questionAnswerValidation';
@@ -44,11 +44,7 @@ const Questionnaire: React.FC = () => {
   } = useDiagnosticStore();
 
   const [toast, setToast] = useState<{ text: string, id: number } | null>(null);
-  const dialect = dialectForCountry(intakeAnswers.country);
-  const [sectorCopyLoad, setSectorCopyLoad] = useState<
-    { items: Awaited<ReturnType<typeof loadSaudiSectorQuestions>> } | { error: unknown }
-  >();
-  const copy = questionnaireCopy(dialect);
+  const copy = questionnaireCopy('fusha');
   const [currentValue, setCurrentValue] = useState<any>(null);
   const [answeredCount, setAnsweredCount] = useState<number>(0);
   const [adaptiveStep, setAdaptiveStep] = useState<NextQuestionResult | null>(null);
@@ -59,16 +55,6 @@ const Questionnaire: React.FC = () => {
   // True once the client has answered something in THIS visit. A complete session found on arrival
   // (he came back from a later page) is reopened for editing instead of being pushed forward again.
   const answeredThisVisitRef = useRef(false);
-
-  useEffect(() => {
-    if (dialect !== 'saudi') return;
-    let active = true;
-    loadSaudiSectorQuestions().then(
-      items => { if (active) setSectorCopyLoad({ items }); },
-      error => { if (active) setSectorCopyLoad({ error }); },
-    );
-    return () => { active = false; };
-  }, [dialect]);
 
   // Combine answers
   const combinedAnswers = React.useMemo(() => {
@@ -119,14 +105,16 @@ const Questionnaire: React.FC = () => {
   }, [combinedAnswers, sectorL1, sectorL2, diagnosticDepth, sessionId, navigate, markUnansweredQuestions, undoLastAnswer]);
 
   const question = adaptiveStep?.question;
-  const sectorCopy = sectorCopyLoad && 'items' in sectorCopyLoad ? sectorCopyLoad.items : undefined;
-  const waitingForSectorCopy = dialect === 'saudi' && question && !question.id.startsWith('u') && !sectorCopy;
   const diagnosticMessage = adaptiveStep?.diagnosticMessage;
-  const progressPct = adaptiveStep?.progress?.overallCoverage || Math.min(100, Math.round((answeredCount / visibleUniversalCount) * 100));
+  // Quick mode can finish after 28 answers and the closing reflection, even when
+  // optional questions leave evidence coverage below 100%. Completion is shown on review.
+  const progressPct = Math.min(99, diagnosticDepth === 'quick'
+    ? Math.round(answeredCount / 29 * 100)
+    : (adaptiveStep?.progress?.overallCoverage ?? 0));
 
   // Canonical session ledger: record question when it becomes active/shown
   useEffect(() => {
-    if (!waitingForSectorCopy && question && question.id && question.id !== lastRecordedQuestionIdRef.current) {
+    if (question && question.id && question.id !== lastRecordedQuestionIdRef.current) {
       lastRecordedQuestionIdRef.current = question.id;
       recordQuestionShown({
         id: question.id,
@@ -136,10 +124,13 @@ const Questionnaire: React.FC = () => {
       });
       trackEvent(sessionId, 'question_shown', { position: answeredCount + 1, depth: diagnosticDepth }).catch(() => undefined);
     }
-  }, [question, waitingForSectorCopy, recordQuestionShown]);
+  }, [question, recordQuestionShown]);
 
-  // Restore answers from sessionStorage on mount as a recovery safety net
+  // Only recover legacy copies when the canonical tab session has no answers.
   useEffect(() => {
+    const canonical = useDiagnosticStore.getState();
+    if (canonical.questionHistory.length || Object.keys(canonical.sectorAnswers).length ||
+        Object.keys(canonical.universalAnswers).some(id => id !== 'u35')) return;
     const storedUniversal = sessionStorage.getItem('bik_universal_answers');
     const storedSector = sessionStorage.getItem('bik_sector_answers');
 
@@ -183,9 +174,11 @@ const Questionnaire: React.FC = () => {
 
   useEffect(() => {
     // One guard entry on top of the questionnaire so the system back gesture is handled here.
-    window.history.pushState({ isBlocking: true }, '', window.location.href);
+    const pushGuard = () => window.history.pushState({ ...window.history.state, bikQuestionnaireGuard: true }, '', window.location.href);
+    if (!window.history.state?.bikQuestionnaireGuard) pushGuard();
     const handlePopState = () => {
-      window.history.pushState({ isBlocking: true }, '', window.location.href);
+      if (window.location.pathname !== '/questionnaire') return;
+      pushGuard();
       goPreviousRef.current();
     };
     window.addEventListener('popstate', handlePopState);
@@ -353,11 +346,7 @@ const Questionnaire: React.FC = () => {
   };
 
   if (!question) return null;
-  if (waitingForSectorCopy) {
-    if (sectorCopyLoad && 'error' in sectorCopyLoad) throw sectorCopyLoad.error;
-    return <main className="grid min-h-[100dvh] place-items-center bg-[var(--bg)] text-[var(--text)]" dir="rtl" lang="ar"><p role="status">جارٍ تحميل صفحة BIK…</p></main>;
-  }
-  const displayQuestion = localizeQuestion(question, dialect, sectorCopy);
+  const displayQuestion = question;
 
   return (
     <main className="min-h-screen bg-cream-bg pb-16 relative">
@@ -384,13 +373,7 @@ const Questionnaire: React.FC = () => {
         <div className="r1-work">
           <div className="flex flex-wrap justify-between items-center gap-2">
             <span className="text-sm font-semibold text-[var(--text-2)]">{copy.stageLabel} <span className="text-luxury-accent">01</span></span>
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500" title={copy.chipHint}>
-                <span>{copy.chipLabel}</span>
-                <span className="rounded-md bg-[var(--sunk)] px-2 py-0.5 font-bold text-[var(--text-2)]" data-testid="questionnaire-dialect">{DIALECT_NAMES[dialect]}</span>
-              </div>
-              <ProgressRing value={progressPct} label={`التقدم ${progressPct}% ${copy.completedSuffix}`} />
-            </div>
+            <ProgressRing value={progressPct} label={`التقدم ${progressPct}% ${copy.completedSuffix}`} />
           </div>
           <div className="flex flex-wrap justify-between items-center gap-2 mt-4">
             <div className="bg-slate-100 px-3 py-1.5 rounded-lg text-sm text-slate-600 font-medium">
@@ -528,7 +511,7 @@ const Questionnaire: React.FC = () => {
                   {/* Preset Options (e.g. for u06 net margin fallback) */}
                   {displayQuestion.options && displayQuestion.options.length > 0 && (
                     <div className="pt-2">
-                      <p className="text-xs font-semibold text-slate-500 mb-2">أو اختر نطاقاً تقديرياً:</p>
+                      <Paragraph className="text-xs font-semibold text-slate-500 mb-2">أو اختر نطاقاً تقديرياً:</Paragraph>
                       <div className="grid grid-cols-1 gap-2">
                         {displayQuestion.options.map((opt) => (
                           <button

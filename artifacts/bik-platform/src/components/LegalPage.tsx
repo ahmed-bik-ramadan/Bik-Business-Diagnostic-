@@ -1,3 +1,4 @@
+import { Paragraph } from './SentenceText';
 import React, { useEffect, useId, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -28,7 +29,7 @@ export default function LegalPage({ title, sections }: LegalPageProps) {
           {sections.map(([heading, content]) => (
             <section key={heading} className="py-4 first:pt-0 last:pb-0">
               <h2 className="text-lg font-bold">{heading}</h2>
-              <p className="mt-2 leading-8 text-[var(--text-2)]">{content}</p>
+              <Paragraph className="mt-2 leading-8 text-[var(--text-2)]">{content}</Paragraph>
             </section>
           ))}
         </div>

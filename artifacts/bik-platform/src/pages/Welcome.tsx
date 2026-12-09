@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { lazy, Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -62,13 +63,13 @@ export default function Welcome() {
 
       <div className="r1-marketing r1-welcome-layout">
         <section className="r1-welcome-lead">
-          <p className="r1-eyebrow">تشخيص عملي قبل اتخاذ القرار</p>
+          <Paragraph className="r1-eyebrow">تشخيص عملي قبل اتخاذ القرار</Paragraph>
           <h1 className="bik-welcome-title r1-display">قبل أن تصرف أموالك لزيادة المبيعات… اعرف أين تختنق أرباحك.</h1>
-          <p className="mt-4 text-[var(--text-2)]">بإشراف أ/ أحمد رمضان — مستشار تطوير وحلول الأعمال</p>
-          <p className="mt-4 text-[var(--text-2)]">BIK هي عينك الثالثة؛ ترى ما يغيب عنك وسط انشغالك اليومي: أين تختنق أرباح شركتك، ولماذا، وماذا يكلّفك تجاهل ذلك. ويمكنك إرسال التقرير إلى أ/ أحمد رمضان عبر واتساب لمناقشته في المكالمة.</p>
-          <p className="my-4 flex items-start gap-2 text-sm text-[var(--text-2)]">
+          <Paragraph className="mt-4 text-[var(--text-2)]">بإشراف أ/ أحمد رمضان — مستشار تطوير وحلول الأعمال</Paragraph>
+          <Paragraph className="mt-4 text-[var(--text-2)]">BIK هي عينك الثالثة؛ ترى ما يغيب عنك وسط انشغالك اليومي: أين تختنق أرباح شركتك، ولماذا، وماذا يكلّفك تجاهل ذلك. ويمكنك إرسال التقرير إلى أ/ أحمد رمضان عبر واتساب لمناقشته في المكالمة.</Paragraph>
+          <Paragraph className="my-4 flex items-start gap-2 text-sm text-[var(--text-2)]">
             <GlassIcon symbol="lock" /> تُعالج إجابات التشخيص في متصفحك ولا تُرسل إلى خادم BIK لتوليد التقرير.
-          </p>
+          </Paragraph>
           {resume && <button type="button" onClick={() => navigate(resume)} className="r1-button mb-4" data-testid="resume-session">تابع جلستك من حيث توقفت</button>}
           <h2 className="mb-3 font-bold">{platformCopy['start.title']}</h2>
           <div className="grid gap-3 md:grid-cols-2">
@@ -81,8 +82,8 @@ export default function Welcome() {
               <span>{platformCopy['start.crisis.body']}</span>
             </button>
           </div>
-          <p className="mt-3 text-sm text-[var(--text-2)]">{platformCopy['start.note']}</p>
-          <p className="mt-2 text-sm text-[var(--text-2)]">معاينة لأولوياتك، والتقرير الكامل يُجهّز لك نصياً عبر واتساب.</p>
+          <Paragraph className="mt-3 text-sm text-[var(--text-2)]">{platformCopy['start.note']}</Paragraph>
+          <Paragraph className="mt-2 text-sm text-[var(--text-2)]">معاينة لأولوياتك، والتقرير الكامل يُجهّز لك نصياً عبر واتساب.</Paragraph>
           <button type="button" className="mt-2 min-h-11 text-sm underline" onClick={() => { resetSession(); window.location.reload(); }}>ابدأ من جديد</button>
         </section>
 
@@ -94,13 +95,13 @@ export default function Welcome() {
       <section className="r1-marketing r1-how">
         <h2>كيف يبدأ التشخيص؟</h2>
         <ol>
-          <li><h3>فهم نشاطك</h3><p>القطاع، المرحلة، نموذج الإيراد والسوق.</p></li>
-          <li><h3>قراءة الإشارات</h3><p>إجاباتك، الفجوات، وما يحتاج إلى تحقق قبل القرار.</p></li>
-          <li><h3>الحسم مع أ/ أحمد</h3><p>15 دقيقة مجانية لمناقشة نتيجتك وتحديد الخطوة الأولى المناسبة.</p></li>
+          <li><h3>فهم نشاطك</h3><Paragraph>القطاع، المرحلة، نموذج الإيراد والسوق.</Paragraph></li>
+          <li><h3>قراءة الإشارات</h3><Paragraph>إجاباتك، الفجوات، وما يحتاج إلى تحقق قبل القرار.</Paragraph></li>
+          <li><h3>الحسم مع أ/ أحمد</h3><Paragraph>15 دقيقة مجانية لمناقشة نتيجتك وتحديد الخطوة الأولى المناسبة.</Paragraph></li>
         </ol>
-        <p className="mt-4 text-sm text-[var(--text-2)]">النتيجة إرشادية مبنية على إجاباتك، وليست تدقيقاً مالياً أو وعداً بنتائج مستقبلية.</p>
-        <p className="mt-2 text-sm text-[var(--text-2)]">تبدأ بمعاينة مفيدة، ثم تقرر إن كنت تريد تجهيز التقرير التفصيلي لمحادثتك مع أ/ أحمد.</p>
-        <p className="mt-2 text-sm text-[var(--text-2)]">نربط كل استنتاج بالإجابات التي بُني عليها.</p>
+        <Paragraph className="mt-4 text-sm text-[var(--text-2)]">النتيجة إرشادية مبنية على إجاباتك، وليست تدقيقاً مالياً أو وعداً بنتائج مستقبلية.</Paragraph>
+        <Paragraph className="mt-2 text-sm text-[var(--text-2)]">تبدأ بمعاينة مفيدة، ثم تقرر إن كنت تريد تجهيز التقرير التفصيلي لمحادثتك مع أ/ أحمد.</Paragraph>
+        <Paragraph className="mt-2 text-sm text-[var(--text-2)]">نربط كل استنتاج بالإجابات التي بُني عليها.</Paragraph>
       </section>
       <div className="bik-welcome-faq r1-marketing pb-12">
         <Suspense fallback={null}><Faq group="welcome" /></Suspense>

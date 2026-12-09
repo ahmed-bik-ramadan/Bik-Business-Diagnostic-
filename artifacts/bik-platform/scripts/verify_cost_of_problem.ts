@@ -7,7 +7,7 @@ import {runInNewContext} from 'node:vm';
 import {build} from 'esbuild';
 import {computeCostOfProblem,parseValueNumber,VALUE_ESTIMATE_LABEL,type ValueField,type ValueInputs} from '../src/services/valueModule/compute';
 import {SECTOR_POOLS,sectorPool,selectValuePaths} from '../src/services/valueModule/sectorPools';
-import {answerCurrency,currencyForCountry,currencyName,displayValueInput,formatValueAmount,formatValueNumber,fxFreshness,VALUE_CURRENCIES} from '../src/services/valueModule/currency';
+import {answerCurrency,currencyForCountry,displayValueInput,formatValueAmount,formatValueNumber,fxFreshness,VALUE_CURRENCIES} from '../src/services/valueModule/currency';
 import {valuePrefills,valueIdentity,VALUE_FIELDS} from '../src/services/valueModule/prefill';
 import {VALUE_OFFERS,valueOfferRows} from '../src/services/valueModule/offers';
 import {platformCopy,formatPlatformCopy} from '../src/copy/platformCopy';
@@ -262,12 +262,12 @@ try{
    check(!nodes(countryTree).some(node => node.type === 'select') &&
      text(find(countryTree,'value-fx-note')) === formatPlatformCopy('value.fxNote', {
        rate: formatValueNumber(FX_RATES_PER_USD[currency], 4),
-       currency: estimate(currencyName(currency)), date: FX_AS_OF
+       currency: estimate(currency), date: FX_AS_OF
      }), `${country}: the calculator has no selector and uses the existing ${currency} FX reference`);
  }
  const legacyCurrency = mount({...store, intakeAnswers:{country:'السعودية'}}).render();
  check(find(legacyCurrency,'value-field-monthlyRevenue').props.value === '' &&
-   text(find(legacyCurrency,'value-fx-note')).includes(currencyName('SAR')),
+   text(find(legacyCurrency,'value-fx-note')).includes('SAR'),
    'a legacy EGP answer is not relabelled as a Saudi prefill before the next intake submission');
  app.setStore({...store,axisDetails:{'الفريق والعمليات':{status:'نقطة حرجة'},'الموقع التنافسي':{status:'مستقر'}}});tree=app.render();edit('monthlyWaste','8172639');
  check(Boolean(find(tree,'value-field-monthlyWaste'))&&!nodes(tree).some(n=>n.props['data-testid']==='value-field-underPct'),'the actual component replaces P with W without showing four paths');

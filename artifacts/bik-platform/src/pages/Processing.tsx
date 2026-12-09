@@ -1,12 +1,13 @@
-import React, { useEffect, useState, lazy, Suspense } from 'react';
+import { Paragraph } from '../components/SentenceText';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
 import { generateDiagnosticReport } from '../services/diagnose';
 import { processingReviewRedirect } from '../services/reviewContent';
 import { computeDeterministicScore } from '../services/deterministicScoring';
+import { ProgressRing } from '../components/design/ScoreRing';
 
-const ProcessingLogo = lazy(() => import('../components/processing/ProcessingLogo'));
 const MINIMUM_MS = 6000;
 const PROGRESS_INTERVAL_MS = 50;
 const DONE_TRANSITION_MS = 200;
@@ -98,7 +99,7 @@ const Processing: React.FC = () => {
   const currentStage = Math.floor(progress / (100 / STAGES.length));
 
   return (
-    <main className="theme-dark r1-iridescent flex min-h-[100dvh] items-center justify-center px-5 py-8 text-[var(--text)]">
+    <main className="r1-iridescent flex min-h-[100dvh] items-center justify-center px-5 py-8 text-[var(--text)]">
       <div className="w-full max-w-md" aria-busy={status === 'loading'}>
         {state.status === 'error' ? (
           <div data-testid="processing-error" className="rounded-[12px] bg-[var(--raised)] p-6 text-center md:p-8">
@@ -107,9 +108,9 @@ const Processing: React.FC = () => {
             </div>
 
             <h1 className="mb-3 text-xl font-bold">تعذّر إكمال التحليل</h1>
-            <p className="text-[var(--text-2)] text-sm leading-relaxed mb-6">
+            <Paragraph className="text-[var(--text-2)] text-sm leading-relaxed mb-6">
               تعذّر إكمال التحليل. حاول مرة أخرى، أو تواصل مع المستشار مباشرة.
-            </p>
+            </Paragraph>
 
             <button
               type="button"
@@ -120,16 +121,17 @@ const Processing: React.FC = () => {
               <span>حاول مرة أخرى</span>
             </button>
 
-            {state.message && <p role="alert" className="mt-5 text-sm text-[var(--text)] leading-7">{state.message}</p>}
+            {state.message && <Paragraph role="alert" className="mt-5 text-sm text-[var(--text)] leading-7">{state.message}</Paragraph>}
           </div>
         ) : (
           <div className="text-center">
-            <div className="r1-processing-frame mx-auto">
-              <Suspense fallback={null}><ProcessingLogo durationMs={MINIMUM_MS} /></Suspense>
+            <div className="r3-processing-brand">
+              <img src="/assets/brand/bik-royal-light.webp" width="1536" height="1152" alt="BIK Business Solutions" />
+              <ProgressRing value={progress} labelledBy="processing-title" />
             </div>
             <div className="mb-5 text-center">
               <h1 id="processing-title" className="text-xl font-bold md:text-2xl">جارٍ حساب القراءة من إجاباتك</h1>
-              <p className="mt-3 text-sm leading-7 text-[var(--text-2)]">يعالج محرك BIK داخل المتصفح الإجابات المتاحة لتوليد التقرير؛ ولا تُرسل هذه الإجابات إلى خادم BIK أو نموذج خارجي.</p>
+              <Paragraph className="mt-3 text-sm leading-7 text-[var(--text-2)]">يعالج محرك BIK داخل المتصفح الإجابات المتاحة لتوليد التقرير؛ ولا تُرسل هذه الإجابات إلى خادم BIK أو نموذج خارجي.</Paragraph>
             </div>
             <ol className="mb-6 space-y-3 text-right">
               {STAGES.map((stage, index) => (
@@ -142,8 +144,6 @@ const Processing: React.FC = () => {
                 </li>
               ))}
             </ol>
-            <div role="progressbar" aria-labelledby="processing-title" aria-valuemin={0} aria-valuemax={100}
-              aria-valuenow={progress} className="sr-only" />
           </div>
         )}
       </div>

@@ -1,10 +1,12 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
 import { buildReviewPages, reviewEntryRedirect, reviewNextRoute, reviewHistoryRoutes } from '../services/reviewContent';
 import { confirmReview, REVIEW_FREE_TEXT_LIMIT, type ReviewPageNumber } from '../services/reviewState';
-import { dialectForCountry, reviewCopy } from '../services/dialect';
+import { reviewCopy } from '../services/dialect';
+import { ProgressRing } from '../components/design/ScoreRing';
 
 export default function ReviewPage() {
   const params = useParams();
@@ -14,7 +16,7 @@ export default function ReviewPage() {
   const page = (validPage ? Number(params.page) : 1) as ReviewPageNumber;
   const historyPrepared = useRef(false);
   const redirect = validPage ? reviewEntryRedirect(store, page) : '/review/1';
-  const copy = reviewCopy(dialectForCountry(store.intakeAnswers.country));
+  const copy = reviewCopy('fusha');
   const content = useMemo(() => buildReviewPages(store)[page - 1], [page, store.userName, store.companyName,
     store.intakeAnswers, store.universalAnswers, store.sectorAnswers, store.sectorL1, store.sectorL2, store.sessionId, store.review]);
   const editing = store.review.editing[page] === true;
@@ -58,16 +60,19 @@ export default function ReviewPage() {
       <button type="button" onClick={goBack} className="min-h-11 inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-[var(--text-2)]" data-testid="review-back">
         <ArrowRight size={18} aria-hidden="true" />{copy.previous}
       </button>
-      <h1 className="mt-5 font-display font-bold">{content.title}</h1>
-      <p className="mt-3 text-lg leading-8 text-[var(--text-2)]">{content.subtitle}</p>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <h1 className="font-display font-bold">{content.title}</h1>
+        {page === 1 && <ProgressRing value={100} label="التقدم 100% مكتمل" />}
+      </div>
+      <Paragraph className="mt-3 text-lg leading-8 text-[var(--text-2)]">{content.subtitle}</Paragraph>
       <div className="mt-6 space-y-4 rounded-[12px] bg-[var(--raised)] p-6 md:p-8" data-testid="review-box">
         {confirmed?.kind === 'custom'
-          ? <p className="whitespace-pre-wrap break-words text-lg leading-8">{confirmed.text}</p>
+          ? <Paragraph className="whitespace-pre-wrap break-words text-lg leading-8">{confirmed.text}</Paragraph>
           : <>
-            {content.mirror && <p className="text-base font-normal leading-6 text-[var(--text)]" data-testid="review-mirror-open">{content.mirror.opening}</p>}
+            {content.mirror && <Paragraph className="text-base font-normal leading-6 text-[var(--text)]" data-testid="review-mirror-open">{content.mirror.opening}</Paragraph>}
             {(content.inferredDestination ? [content.lines.join(' ')] : content.lines).map((line, index) =>
-              <p key={index} className={`text-lg leading-8${page === 1 ? ' font-medium' : ''}`} data-testid="review-statement">{line}</p>)}
-            {content.mirror && <p className="text-base font-normal leading-6 text-[var(--text)]" data-testid="review-mirror-close">{content.mirror.closing}</p>}
+              <Paragraph key={index} className={`text-lg leading-8${page === 1 ? ' font-medium' : ''}`} data-testid="review-statement">{line}</Paragraph>)}
+            {content.mirror && <Paragraph className="text-base font-normal leading-6 text-[var(--text)]" data-testid="review-mirror-close">{content.mirror.closing}</Paragraph>}
           </>}
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -77,7 +82,7 @@ export default function ReviewPage() {
       </div>
       {editing && <form id="review-editor" className="mt-6" onSubmit={event => { event.preventDefault(); advance('custom'); }}>
         <label htmlFor="review-draft" className="block font-bold">{copy.editorLabel}</label>
-        <p className="mt-2 text-sm leading-7 text-[var(--text-2)]" id="review-help">{copy.help}</p>
+        <Paragraph className="mt-2 text-sm leading-7 text-[var(--text-2)]" id="review-help">{copy.help}</Paragraph>
         <textarea ref={editor} id="review-draft" value={draft} maxLength={REVIEW_FREE_TEXT_LIMIT} aria-describedby="review-help"
           onChange={event => store.setField('review', { ...store.review, drafts: { ...store.review.drafts, [page]: event.target.value } })}
           className="mt-3 block min-h-32 w-full rounded-lg border border-[var(--border-input)] bg-[var(--raised)] p-4 text-lg leading-8" data-testid="review-draft" />

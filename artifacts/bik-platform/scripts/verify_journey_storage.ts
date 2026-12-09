@@ -10,6 +10,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { preview } from 'vite';
 import { APP_CONFIG, BIK_EXECUTIVE_RETURN_TARGET, BIK_OFFERS, BIK_REFUND_POLICY } from '../src/config/appConfig';
 import { paymentConfig } from '../src/config/paymentConfig';
+import { OFFER_PAYMENT_TERMS } from '../src/copy/offerPayments';
+import { universalQuestions } from '../src/data/universalQuestions';
 import OfferSummary from '../src/pages/OfferSummary';
 import type { LibraryDialect, SlimPathway } from '../src/pathways/engine';
 
@@ -22,6 +24,8 @@ const library = JSON.parse(readFileSync(new URL('../../../docs/codex/bik-library
 const slim = JSON.parse(readFileSync(new URL('../src/pathways/pathways.slim.json', import.meta.url), 'utf8')) as SlimPathway[];
 const publishedIds = new Set(slim.map(pathway => pathway.id));
 const approvedSection = (number: number) => approvedCopy.split(/^## /mu).find(section => section.startsWith(number + ') '))!;
+const paymentCopy = (['executiveProject', 'monthlyRetainer', 'focusedWeek'] as const)
+  .map(key => `${BIK_OFFERS[key].name}: ${OFFER_PAYMENT_TERMS[key]}`).join(' ');
 const legalLinks = [
   { path: '/privacy', title: 'سياسة الخصوصية', section: 2 },
   { path: '/terms', title: 'الشروط', section: 3 },
@@ -43,8 +47,10 @@ async function verifyLegalRoutes(page: Page, origin: string) {
     await main.getByRole('heading', { name: title, level: 1, exact: true }).waitFor();
     const approved = [...approvedSection(section).matchAll(/^\*\*(.+?)\*\*\s*([^\r\n]+)$/gmu)];
     assert.equal(approved.length, 7);
-    assert.deepEqual(await main.getByRole('heading', { level: 2 }).allTextContents(), approved.map(match => match[1]));
-    assert.deepEqual(await main.locator('p').allTextContents(), approved.map(match => match[2]));
+    assert.deepEqual(await main.getByRole('heading', { level: 2 }).allTextContents(),
+      approved.map(match => match[1] === 'المقدم:' ? 'الدفع:' : match[1]));
+    assert.deepEqual(await main.locator('p').allTextContents(),
+      approved.map(match => match[1] === 'المقدم:' ? paymentCopy : match[2]));
     assert.deepEqual(await main.evaluate(element => [getComputedStyle(element).direction, element.scrollWidth <= element.clientWidth]),
       ['rtl', true]);
     await verifyFooter(page);
@@ -75,13 +81,15 @@ async function verifyGateLegalLinks(page: Page, origin: string) {
 
 async function verifyFaq(page: Page, group: 'أ' | 'ب' | 'ج') {
   const approvedGroup = approvedSection(6).split(/^### /mu).find(section => section.startsWith(group + ') '))!;
-  const approved = [...approvedGroup.matchAll(/^- \*\*(.+?)\*\* ([^\r\n]+)$/gmu)];
+  const approved = [...approvedGroup.matchAll(/^- \*\*(.+?)\*\* ([^\r\n]+)$/gmu)]
+    .map(([, question, answer]) => group === 'ب' && question.includes('المقدم')
+      ? ['كيف يتم الدفع؟', paymentCopy] : [question, answer]);
   assert.equal(approved.length, group === 'ج' ? 4 : 5);
 
   const faq = page.getByRole('region', { name: 'الأسئلة الشائعة', exact: true });
   await faq.waitFor();
   assert.deepEqual(await faq.evaluate(el => [getComputedStyle(el).direction, el.scrollWidth <= el.clientWidth]), ['rtl', true]);
-  assert.deepEqual(await faq.getByRole('button').allTextContents(), approved.map(match => match[1]));
+  assert.deepEqual(await faq.getByRole('button').allTextContents(), approved.map(match => match[0]));
   assert.equal(await faq.locator('[aria-expanded="true"]').count(), 0);
   if (group === 'ب') {
     assert.ok(await faq.evaluate(el => {
@@ -90,7 +98,7 @@ async function verifyFaq(page: Page, group: 'أ' | 'ب' | 'ج') {
     }), 'the report FAQ follows the offers');
   }
 
-  for (const [index, [, question, answer]] of approved.entries()) {
+  for (const [index, [question, answer]] of approved.entries()) {
     const trigger = faq.getByRole('button', { name: question, exact: true });
     const content = faq.getByRole('region', { name: question, exact: true });
     assert.equal(await content.isVisible(), false);
@@ -100,7 +108,7 @@ async function verifyFaq(page: Page, group: 'أ' | 'ب' | 'ج') {
 
     await page.keyboard.press(index % 2 === 0 ? 'Enter' : 'Space');
     await content.waitFor();
-    assert.equal(await content.innerText(), answer);
+    assert.equal(await content.locator('p').textContent(), answer);
     assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
     await page.keyboard.press(index % 2 === 0 ? 'Space' : 'Enter');
     await content.waitFor({ state: 'hidden' });
@@ -124,9 +132,7 @@ async function enterIntake(page: Page) {
 }
 
 async function answerQuestionnaire(page: Page) {
-  const dialect = page.getByTestId('questionnaire-dialect');
-  await dialect.waitFor();
-  assert.equal(await dialect.innerText(), 'مصري');
+  assert.equal(await page.getByTestId('questionnaire-dialect').count(), 0);
   const card = page.locator('.questionnaire-card');
   const heading = card.getByRole('heading');
   while (new URL(page.url()).pathname === '/questionnaire') {
@@ -150,10 +156,7 @@ async function answerQuestionnaire(page: Page) {
 
 async function verifyIntakeDialects(page: Page, origin: string) {
   await page.goto(origin);
-  for (const [country, label] of [
-    ['مصر', 'مصري'], ['السعودية', 'سعودي'], ['الإمارات', 'إماراتي'],
-    ['الكويت', 'خليجي عام'], ['المغرب', 'فصحى'], ['', 'فصحى'], ['غير معروف', 'فصحى']
-  ]) {
+  for (const country of ['مصر', 'السعودية', 'الإمارات', 'الكويت', 'المغرب', '', 'غير معروف']) {
     await page.evaluate(country => {
       sessionStorage.setItem('bik-diagnostic-storage', JSON.stringify({
         state: { sectorL1: 'retail', diagnosticDepth: 'quick', intakeAnswers: { country } },
@@ -161,9 +164,10 @@ async function verifyIntakeDialects(page: Page, origin: string) {
       }));
     }, country);
     await page.goto(origin + '/questionnaire');
-    const dialect = page.getByTestId('questionnaire-dialect');
-    await dialect.waitFor();
-    assert.equal(await dialect.innerText(), label);
+    const heading = page.locator('.questionnaire-card').getByRole('heading', { level: 1 });
+    await heading.waitFor();
+    assert.equal(await heading.textContent(), universalQuestions.find(q => q.id === 'u01')!.question);
+    assert.equal(await page.getByTestId('questionnaire-dialect').count(), 0);
     assert.equal(await page.getByTestId('dialect-country-select').count(), 0);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('bik_visitor_country')), null);
   }
@@ -191,12 +195,13 @@ async function verifyOfferCards(page: Page, inReport: boolean) {
   await cards.first().waitFor();
   assert.deepEqual(await cards.evaluateAll(elements => elements.map(element => element.getAttribute('data-offer'))), order);
   assert.deepEqual(await cards.locator('bdi').allTextContents(), prices);
-  const executiveTarget = page.locator('[data-offer="executiveProject"] + [data-testid="offer-return-target"]');
-  assert.equal(await executiveTarget.innerText(), BIK_EXECUTIVE_RETURN_TARGET);
+  const executiveTarget = page.getByTestId('offer-return-target');
+  assert.equal(await executiveTarget.textContent(), BIK_EXECUTIVE_RETURN_TARGET);
   assert.equal(await page.getByText(/هدية لك: 15 دقيقة|جلسة أولى مجانية ·/u).count(), 0);
   assert.equal(await page.getByText('الأنسب لوضعك', { exact: true }).count(), inReport ? 1 : 0);
   if (inReport) {
-    assert.ok((await page.locator('[data-recommended="true"]').getByTestId('offer-reason').innerText()).trim());
+    assert.ok((await page.getByTestId('offer-recommendation').getByTestId('offer-reason').textContent())?.trim());
+    assert.equal(await cards.getByTestId('offer-reason').count(), 0);
   }
   const executiveRatios: number[] = [];
   for (const [index, key] of order.entries()) {
@@ -212,8 +217,11 @@ async function verifyOfferCards(page: Page, inReport: boolean) {
       button: getComputedStyle(el).backgroundColor,
       text: getComputedStyle(el).color
     }));
-    assert.equal(appearance.card, 'rgb(25, 25, 112)', 'all paid cards use the Palette A offer surface');
-    assert.equal(appearance.button, 'rgb(205, 181, 138)', 'the button uses the Palette A gold');
+    const indigoCard = !inReport || key === 'executiveProject';
+    assert.equal(appearance.card, indigoCard ? 'rgb(25, 25, 112)' : 'rgb(239, 233, 219)');
+    assert.equal(appearance.button, indigoCard ? 'rgb(205, 181, 138)' : 'rgb(25, 25, 112)');
+    assert.equal(await card.getByTestId('offer-payment-terms').count(), inReport ? 1 : 0);
+    if (inReport) assert.equal(await card.getByTestId('offer-payment-terms').textContent(), OFFER_PAYMENT_TERMS[key]);
     assert.ok(contrastRatio(appearance.card, appearance.button) >= 4.5);
     assert.ok(contrastRatio(appearance.button, appearance.text) >= 4.5);
 
@@ -266,7 +274,7 @@ async function verifyOfferCards(page: Page, inReport: boolean) {
 
 function verifyPayLinkConfiguration() {
   assert.deepEqual(paymentConfig, {
-    272: { url: '', depositUsd: 95.20 }, 499: { url: '', depositUsd: 174.65 }, 5000: null,
+    272: { url: '' }, 499: { url: '' }, 5000: null,
   });
   const renderSummary = (offerKey: string) => renderToStaticMarkup(
     createElement(MemoryRouter, { initialEntries: ['/offer-summary/' + offerKey] },
@@ -275,14 +283,14 @@ function verifyPayLinkConfiguration() {
   );
   const testUrl = 'https://www.paypal.com/test-deposit';
   for (const [key, price] of [['focusedWeek', 272], ['monthlyRetainer', 499]] as const) {
-    assert.doesNotMatch(renderSummary(key), /ادفع المقدم/u);
+    assert.doesNotMatch(renderSummary(key), />\s*الدفع\s*<\/a>/u);
     const payment = paymentConfig[price];
     payment.url = testUrl;
     try {
       const summary = renderSummary(key);
       assert.ok(summary.includes(`href="${testUrl}" target="_blank" rel="noopener noreferrer"`));
-      assert.match(summary, /ادفع المقدم/u);
-      assert.doesNotMatch(renderSummary('executiveProject'), /ادفع المقدم/u);
+      assert.match(summary, />\s*الدفع\s*<\/a>/u);
+      assert.doesNotMatch(renderSummary('executiveProject'), />\s*الدفع\s*<\/a>/u);
     } finally {
       payment.url = '';
     }
@@ -316,16 +324,16 @@ async function verifyPaymentRoutes(page: Page, origin: string) {
     await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage), (window as any).storageMutations]),
     [[], [], []],
   );
-  for (const [key, detail] of [
-    ['focusedWeek', 'المقدم: $95.20 (35% من قيمة العرض، جزء من الأتعاب لا فوقها)'],
-    ['monthlyRetainer', 'المقدم: $174.65 (35% من قيمة العرض، جزء من الأتعاب لا فوقها)'],
-    ['executiveProject', 'نبدأ بمكالمة 40 دقيقة نتفق فيها على النطاق، ثم تصلك فاتورة بالمقدم.'],
-  ] as const) {
+  for (const key of ['focusedWeek', 'monthlyRetainer', 'executiveProject'] as const) {
     const offer = BIK_OFFERS[key];
     await page.goto(origin + '/offer-summary/' + key);
     await page.getByRole('heading', { name: offer.name + ' — ' + offer.price }).waitFor();
-    assert.equal(await page.getByText(detail, { exact: true }).count(), 1);
-    assert.equal(await page.getByRole('link', { name: 'ادفع المقدم' }).count(), 0);
+    assert.equal(await page.getByTestId('summary-payment-terms').textContent(), OFFER_PAYMENT_TERMS[key]);
+    assert.doesNotMatch(await page.getByRole('main').innerText(), /95\.20|174\.65|35%/u);
+    if (key === 'executiveProject') {
+      assert.equal(await page.getByText('نبدأ بمكالمة 40 دقيقة نتفق فيها على النطاق.', { exact: true }).count(), 1);
+    }
+    assert.equal(await page.getByRole('link', { name: 'الدفع', exact: true }).count(), 0);
     await checkWhatsAppLink(page, 'راسل أحمد أولاً',
       `مرحباً أستاذ أحمد، أرغب في مناقشة «${offer.name}» (${offer.price}) قبل دفع المقدم.`);
     await checkNoStorage();

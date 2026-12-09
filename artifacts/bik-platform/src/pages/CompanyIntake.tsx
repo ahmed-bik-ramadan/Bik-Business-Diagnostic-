@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useState, useEffect } from 'react';
 import { WaveSlider } from '../components/design/WaveSlider';
 import { ProgressRing } from '../components/design/ScoreRing';
@@ -7,7 +8,6 @@ import { Clock } from 'lucide-react';
 import { useDiagnosticStore } from '../store/diagnosticStore';
 import { trackEvent, saveProgress } from '../services/supabase';
 import { currencyForCountry } from '../services/valueModule/currency';
-import { dialectForCountry } from '../services/dialect';
 import { intakeCopy } from '../copy/intakeCopy';
 import adminDivisions from '../data/adminDivisions.json';
 
@@ -44,7 +44,7 @@ const CompanyIntake: React.FC = () => {
     ? adminDivisions[form.country as keyof typeof adminDivisions]
     : undefined;
   const legacyCity = division && form.city && !division.items.includes(form.city) ? form.city : '';
-  const copy = intakeCopy(dialectForCountry(form.country));
+  const copy = intakeCopy('fusha');
   const noModel = copy.option('planning.model.none');
   const unknownDifference = copy.option('market.difference.unknown');
 
@@ -133,7 +133,7 @@ const CompanyIntake: React.FC = () => {
               <span>3 دقائق</span>
             </div>
           </div>
-          <p className="text-[var(--text-2)]">هذه المعلومات تُخصِّص التشخيص لواقعك تحديداً</p>
+          <Paragraph className="text-[var(--text-2)]">هذه المعلومات تُخصِّص التشخيص لواقعك تحديداً</Paragraph>
         </div>
 
         <div className="space-y-8">
@@ -141,8 +141,8 @@ const CompanyIntake: React.FC = () => {
           {/* SECTION A — Identity */}
           <section className="bg-white rounded-[12px] border border-[var(--border-input)] p-6">
             <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">القسم 1: الهوية الأساسية</h2>
-            <p className="text-xs font-bold text-[var(--text-2)]">لماذا نسأل</p>
-            <p className="text-sm leading-7 text-slate-500 mb-5">بيانات هذا القسم تصف لمن نتحدث، وتساعد على أن يُقرأ تقريرك بعين نشاطك أنت، لا بعين نشاط عام.</p>
+            <Paragraph className="text-xs font-bold text-[var(--text-2)]">لماذا نسأل</Paragraph>
+            <Paragraph className="text-sm leading-7 text-slate-500 mb-5">بيانات هذا القسم تصف لمن نتحدث، وتساعد على أن يُقرأ تقريرك بعين نشاطك أنت، لا بعين نشاط عام.</Paragraph>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="intake-firstName" className="block text-sm font-medium text-text-dark mb-1">اسمك الأول <span className="text-[var(--st-critical)]">*</span></label>
@@ -217,8 +217,8 @@ const CompanyIntake: React.FC = () => {
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('history.heading')}</h2>
-                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('history.whyHeading')}</p>
-                <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('history.why')}</p>
+                <Paragraph className="text-xs font-bold text-[var(--text-2)]">{copy.text('history.whyHeading')}</Paragraph>
+                <Paragraph className="text-sm leading-7 text-slate-500 mb-5">{copy.text('history.why')}</Paragraph>
                 
                 <div className="mb-6">
                   <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('history.companyAge')} <span className="text-[var(--st-critical)]">*</span></label>
@@ -279,8 +279,8 @@ const CompanyIntake: React.FC = () => {
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('planning.heading')}</h2>
-                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('planning.whyHeading')}</p>
-                <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('planning.why')}</p>
+                <Paragraph className="text-xs font-bold text-[var(--text-2)]">{copy.text('planning.whyHeading')}</Paragraph>
+                <Paragraph className="text-sm leading-7 text-slate-500 mb-5">{copy.text('planning.why')}</Paragraph>
                 
                 <div className="mb-6">
                   <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('planning.modelsApplied')} <span className="text-[var(--st-critical)]">*</span></label>
@@ -328,8 +328,8 @@ const CompanyIntake: React.FC = () => {
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('finance.heading')}</h2>
-                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('finance.whyHeading')}</p>
-                <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('finance.why')}</p>
+                <Paragraph className="text-xs font-bold text-[var(--text-2)]">{copy.text('finance.whyHeading')}</Paragraph>
+                <Paragraph className="text-sm leading-7 text-slate-500 mb-5">{copy.text('finance.why')}</Paragraph>
                 
                 <div className="mb-6">
                   <label className="block text-sm font-medium text-text-dark mb-2">{copy.text('finance.breakEven')} <span className="text-[var(--st-critical)]">*</span></label>
@@ -439,8 +439,8 @@ const CompanyIntake: React.FC = () => {
                 className="bg-white rounded-[12px] border border-[var(--border-input)] p-6"
               >
                 <h2 className="text-xl font-bold text-text-dark mb-2 border-b pb-2 font-display">{copy.text('market.heading')}</h2>
-                <p className="text-xs font-bold text-[var(--text-2)]">{copy.text('market.whyHeading')}</p>
-                <p className="text-sm leading-7 text-slate-500 mb-5">{copy.text('market.why')}</p>
+                <Paragraph className="text-xs font-bold text-[var(--text-2)]">{copy.text('market.whyHeading')}</Paragraph>
+                <Paragraph className="text-sm leading-7 text-slate-500 mb-5">{copy.text('market.why')}</Paragraph>
                 
                 <div className="mb-6">
                   <label className="block text-sm font-medium text-text-dark mb-3">{copy.text('market.competitors')}</label>
@@ -484,7 +484,7 @@ const CompanyIntake: React.FC = () => {
                         aria-pressed={form.geographicScope === value}
                         className="r1-choice"
                       >
-                        {label}
+                        {value === copy.option('market.scope.gulfOrAfrica').value ? 'الخليج أو أفريقيا' : label}
                       </button>
                     ))}
                   </div>
@@ -506,7 +506,7 @@ const CompanyIntake: React.FC = () => {
               {copy.text('form.submit')}
             </button>
             {!isSectionEValid && (
-              <p id="intake-incomplete" className="mt-3 text-center text-sm text-[var(--text-2)]">{copy.text('form.incomplete')}</p>
+              <Paragraph id="intake-incomplete" className="mt-3 text-center text-sm text-[var(--text-2)]">{copy.text('form.incomplete')}</Paragraph>
             )}
           </div>
 

@@ -1,3 +1,4 @@
+import { Paragraph } from '../components/SentenceText';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Check, LockKeyhole } from 'lucide-react';
@@ -314,25 +315,25 @@ export default function ReportTransfer() {
       </header>
       <div className="r1-work px-4 py-9 md:px-8 md:py-14">
         <button type="button" onClick={() => navigate('/lead-gate')} className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--text-2)] hover:text-[var(--text)]" data-testid="back-to-gate"><ArrowRight size={16} /> رجوع</button>
-        <p className="text-xs font-bold text-[var(--text-2)]">الخطوة الأخيرة قبل فتح تحليلك</p>
+        <Paragraph className="text-xs font-bold text-[var(--text-2)]">الخطوة الأخيرة قبل فتح تحليلك</Paragraph>
         <h1 className="mt-3 font-display text-3xl font-bold md:text-4xl">تقريرك جاهز للإرسال إلى أ/ أحمد</h1>
-        <p className="mt-4 max-w-2xl leading-8 text-[var(--text-2)]">حين تؤكد إرسال الأجزاء ({parts.length}) يُفتح لك التحليل الكامل هنا على المنصة. هذا تأكيد منك، وليس إشعار استلام من واتساب أو المستشار. يمكنك الرجوع إلى الرسائل التي أرسلتها في محادثتكما، وكل جزء يخرج من جهازك جاهزاً للإرسال بلا نسخ ولا لصق.</p>
+        <Paragraph className="mt-4 max-w-2xl leading-8 text-[var(--text-2)]">حين تؤكد إرسال الأجزاء ({parts.length}) يُفتح لك التحليل الكامل هنا على المنصة. هذا تأكيد منك، وليس إشعار استلام من واتساب أو المستشار. يمكنك الرجوع إلى الرسائل التي أرسلتها في محادثتكما، وكل جزء يخرج من جهازك جاهزاً للإرسال بلا نسخ ولا لصق.</Paragraph>
 
         {isComplete ? <section className="mt-8 rounded-[12px] bg-[var(--raised)] p-6" data-testid="transfer-complete">
           <div className="flex items-start gap-3">
             <Check className="mt-1 text-[var(--text-2)]" size={24} />
             <div>
               <h2 className="font-display text-2xl font-bold">اكتمل تأكيد إرسال أجزاء التقرير</h2>
-              <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">أكدت إرسال أجزاء التقرير إلى أ/ أحمد في محادثتكما. يمكنك الرجوع إلى الرسائل التي أرسلتها على واتساب، وفتح التحليل الكامل الآن.</p>
+              <Paragraph className="mt-2 text-sm leading-7 text-[var(--text-2)]">أكدت إرسال أجزاء التقرير إلى أ/ أحمد في محادثتكما. يمكنك الرجوع إلى الرسائل التي أرسلتها على واتساب، وفتح التحليل الكامل الآن.</Paragraph>
               <button type="button" onClick={() => navigate('/report')} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[var(--cta)] px-6 py-3.5 font-bold text-white hover:bg-[var(--cta-hover)]" data-testid="open-full-analysis">
                 فتح التحليل الكامل <ArrowUpRight size={18} />
               </button>
               <button type="button" onClick={() => navigate('/consultant')} className="mt-5 inline-flex items-center gap-2 rounded-lg border-2 border-[var(--border-input)] px-6 py-3.5 font-bold text-[var(--text)] hover:bg-white sm:ms-3" data-testid="complete-consultant-link">من الذي سيقرأ تقريرك؟ تعرّف على أ/ أحمد</button>
             </div>
           </div>
-        </section> : partsResult.error ? <p className="mt-8 rounded-lg border border-[var(--st-critical)] bg-white p-5 text-sm leading-7 text-[var(--text)]" role="alert">تعذر تقسيم التقرير بأمان. توجد جملة أطول من حد الرسالة الآمن؛ أعد إنشاء التقرير أو تواصل مع الدعم.</p> : progress && selectedPart ? <section className="mt-8 overflow-hidden rounded-[12px] bg-[var(--raised)]" data-testid="transfer-part">
+        </section> : partsResult.error ? <Paragraph className="mt-8 rounded-lg border border-[var(--st-critical)] bg-white p-5 text-sm leading-7 text-[var(--text)]" role="alert">تعذر تقسيم التقرير بأمان. توجد جملة أطول من حد الرسالة الآمن؛ أعد إنشاء التقرير أو تواصل مع الدعم.</Paragraph> : progress && selectedPart ? <section className="mt-8 overflow-hidden rounded-[12px] bg-[var(--raised)]" data-testid="transfer-part">
           <div className="flex items-center justify-between border-b border-[var(--border-input)] bg-[var(--raised)] px-5 py-4">
-            <div><p className="text-sm text-[var(--text-2)]">الجزء المحدد</p><h2 className="mt-1 font-bold">الجزء {selectedIndex + 1} من {parts.length}</h2></div>
+            <div><Paragraph className="text-sm text-[var(--text-2)]">الجزء المحدد</Paragraph><h2 className="mt-1 font-bold">الجزء {selectedIndex + 1} من {parts.length}</h2></div>
             <bdi dir="ltr" className="text-sm text-[var(--text-2)]">{currentIndex}/{parts.length}</bdi>
           </div>
           <div className="p-5 md:p-7">
@@ -361,7 +362,7 @@ export default function ReportTransfer() {
                 </li>;
               })}
             </ol>
-            <p className="text-sm leading-7 text-[var(--text-2)]" aria-label={`نص ${selectedPart.label}`}>يُفتح واتساب ومعه نص الجزء {selectedIndex + 1} جاهزاً للإرسال. لا حاجة إلى نسخ أو لصق: اضغط إرسال فقط.</p>
+            <Paragraph className="text-sm leading-7 text-[var(--text-2)]" aria-label={`نص ${selectedPart.label}`}>يُفتح واتساب ومعه نص الجزء {selectedIndex + 1} جاهزاً للإرسال. لا حاجة إلى نسخ أو لصق: اضغط إرسال فقط.</Paragraph>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--cta)] px-5 py-3.5 font-bold text-white hover:bg-[var(--cta-hover)] disabled:cursor-not-allowed disabled:opacity-50" data-testid="open-whatsapp">
                 {selectedPart.status === 'sent' ? 'أعد فتح واتساب لهذا الجزء' : `افتح واتساب وأرسل الجزء ${selectedIndex + 1}`} <ArrowUpRight size={18} />
@@ -371,8 +372,8 @@ export default function ReportTransfer() {
               </button>
             </div>
             {popupBlocked && <div className="mt-4 rounded-lg border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="popup-blocked">
-              <p className="font-bold">لم يُفتح واتساب: متصفحك يمنع النوافذ المنبثقة لهذا الموقع.</p>
-              <p className="mt-2">نص الجزء يسير داخل رابط واتساب نفسه، فلا نسخ ولا لصق: يكفي أن تُتيح النافذة ثم تعيد المحاولة.</p>
+              <Paragraph className="font-bold">لم يُفتح واتساب: متصفحك يمنع النوافذ المنبثقة لهذا الموقع.</Paragraph>
+              <Paragraph className="mt-2">نص الجزء يسير داخل رابط واتساب نفسه، فلا نسخ ولا لصق: يكفي أن تُتيح النافذة ثم تعيد المحاولة.</Paragraph>
               <ol className="mt-2 list-decimal space-y-1 ps-5">
                 <li>ابحث عن أيقونة الحظر أو أيقونة الإعدادات في شريط عنوان المتصفح، أو افتح إعدادات هذا الموقع.</li>
                 <li>اسمح بالنوافذ المنبثقة (Pop-ups) لموقع BIK.</li>
@@ -383,20 +384,20 @@ export default function ReportTransfer() {
               </button>
             </div>}
             {offlineBlocked && <div className="mt-4 rounded-lg border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="offline-blocked">
-              <p className="font-bold">لا يوجد اتصال بالإنترنت على هذا الجهاز، ولم يُفتح واتساب.</p>
-              <p className="mt-2">لم يُحتسب أي جزء ولم يُسجَّل أي إرسال. تفقّد اتصالك (شبكة أو بيانات الهاتف) ثم أعد المحاولة من هذا الصف.</p>
+              <Paragraph className="font-bold">لا يوجد اتصال بالإنترنت على هذا الجهاز، ولم يُفتح واتساب.</Paragraph>
+              <Paragraph className="mt-2">لم يُحتسب أي جزء ولم يُسجَّل أي إرسال. تفقّد اتصالك (شبكة أو بيانات الهاتف) ثم أعد المحاولة من هذا الصف.</Paragraph>
               <button type="button" onClick={openWhatsApp} disabled={!canOpenSelected} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--st-critical)] px-4 py-2 font-bold text-[var(--text)] hover:bg-[var(--st-critical-bg)] disabled:cursor-not-allowed disabled:opacity-50" data-testid="offline-retry">
                 <ArrowUpRight size={16} /> عاد الاتصال؛ افتح واتساب الآن
               </button>
             </div>}
-            {notice && <p className="mt-4 text-sm leading-7 text-[var(--text-2)]" role="status">{notice}</p>}
-            {error && <p className="mt-4 text-sm leading-7 text-[var(--text)]" role="alert">{error}</p>}
+            {notice && <Paragraph className="mt-4 text-sm leading-7 text-[var(--text-2)]" role="status">{notice}</Paragraph>}
+            {error && <Paragraph className="mt-4 text-sm leading-7 text-[var(--text)]" role="alert">{error}</Paragraph>}
           </div>
         </section> : storageBlocked ? <div className="mt-8 rounded-[12px] border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="storage-blocked">تخزين الجلسة (sessionStorage) معطّل في هذا المتصفح، وتعذّر استعادة تقريرك أو حفظ تقدم الإرسال بسببه. فعّل تخزين الجلسة لهذا الموقع من إعدادات المتصفح ثم أعد تحميل الصفحة لإكمال الإرسال.</div> : storageWriteBlocked ? <div className="mt-8 rounded-[12px] border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert" data-testid="storage-write-blocked">تخزين الجلسة في متصفحك يرفض الحفظ (مساحة ممتلئة أو إعداد يمنع الكتابة)، فلا يمكن حفظ تقدم الإرسال على هذا الجهاز. أفرغ مساحة المتصفح لهذا الموقع أو فعّل تخزين الجلسة ثم أعد تحميل الصفحة.</div> : error ? <div className="mt-8 rounded-[12px] border border-[var(--st-critical)] bg-[var(--st-critical-bg)] p-5 text-sm leading-7 text-[var(--text)]" role="alert">{error}</div> : <div className="mt-8 rounded-lg bg-[var(--sunk)] p-5" role="status">لا يوجد نص تقرير متاح لهذه الجلسة. ارجع إلى الخطوة السابقة أو أعد إنشاء التحليل.</div>}
 
         <div className="mt-6 flex items-start gap-3 rounded-lg border border-[var(--border-input)] bg-white/60 p-4 text-xs leading-6 text-[var(--text-2)]">
           <LockKeyhole size={16} className="mt-1 shrink-0 text-[var(--text-2)]" />
-          <p>BIK لا يرسل شيئاً بدلاً عنك، والإرسال يتم من حسابك في واتساب. لا نحفظ التقرير ولا بياناتك على خادم.</p>
+          <Paragraph>BIK لا يرسل شيئاً بدلاً عنك، والإرسال يتم من حسابك في واتساب. لا نحفظ التقرير ولا بياناتك على خادم.</Paragraph>
         </div>
       </div>
     </main>

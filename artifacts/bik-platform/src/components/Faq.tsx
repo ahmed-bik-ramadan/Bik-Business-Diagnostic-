@@ -1,5 +1,8 @@
 import React, { useId } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { BIK_OFFERS } from '../config/appConfig';
+import { OFFER_PAYMENT_TERMS } from '../copy/offerPayments';
+import { Paragraph } from './SentenceText';
 
 const questions = {
   welcome: [
@@ -12,7 +15,7 @@ const questions = {
   report: [
     ['ما الفرق بين العروض الثلاثة؟', 'الأول أسبوع استشاري مركز، والثاني شهر نقترح فيه الحلول وتنفذها أنت، والثالث شهر تنفيذي ننفذ فيه الحل مع فريقنا.'],
     ['هل أدفع الآن؟', 'لا. تبدأ بالمكالمة المجانية، ثم تقرر.'],
-    ['كم المقدم؟', '35% من قيمة العرض، وهو جزء من الأتعاب لا فوقها.'],
+    ['كيف يتم الدفع؟', `${BIK_OFFERS.executiveProject.name}: ${OFFER_PAYMENT_TERMS.executiveProject} ${BIK_OFFERS.monthlyRetainer.name}: ${OFFER_PAYMENT_TERMS.monthlyRetainer} ${BIK_OFFERS.focusedWeek.name}: ${OFFER_PAYMENT_TERMS.focusedWeek}`],
     ['ماذا لو لم أرضَ؟', 'يُرد المبلغ إذا كان تقييمك أقل من 85% أو لم يتم العمل، مع خصم رسم إداري فقط.'],
     ['هل الأرقام في التقرير مضمونة؟', 'لا. هي تقديرات استرشادية من أرقامك أنت.'],
   ],
@@ -26,6 +29,7 @@ const questions = {
 
 export default function Faq({ group }: { group: keyof typeof questions }) {
   const titleId = useId();
+  const Prose = group === 'consultant' ? 'p' : Paragraph;
 
   return (
     <section dir="rtl" aria-labelledby={titleId}
@@ -38,7 +42,7 @@ export default function Faq({ group }: { group: keyof typeof questions }) {
               {question}
             </AccordionTrigger>
             <AccordionContent className="px-2 leading-7 text-[var(--text-2)]">
-              <p>{answer}</p>
+              <Prose>{answer}</Prose>
             </AccordionContent>
           </AccordionItem>
         ))}

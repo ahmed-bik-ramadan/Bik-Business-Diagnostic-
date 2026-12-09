@@ -164,7 +164,7 @@ console.log(`REVIEW ROUND2 SIMILARITY: page1=${within.toFixed(3)}; page1/page2=$
 // Run the actual page component and its yes handler, with routing/store sinks only replaced.
 type Element={type:any;props:Record<string,any>};
 const compiled=await build({entryPoints:[path.join(ROOT,'src/pages/ReviewPage.tsx')],bundle:true,write:false,platform:'node',format:'cjs',jsx:'transform',
-  external:['react','react-router-dom','lucide-react','../store/diagnosticStore'],logLevel:'silent'});
+  external:['react','react-router-dom','lucide-react','../store/diagnosticStore','../components/SentenceText'],logLevel:'silent'});
 function renderPage(input:any,page:number){
   const state=structuredClone(input),writes:Array<{key:string;value:any}>=[],navigations:any[]=[];
   state.setField=(key:string,value:any)=>{writes.push({key,value});state[key]=value;};
@@ -177,6 +177,7 @@ function renderPage(input:any,page:number){
     if(name==='react-router-dom')return {useNavigate:()=>(...args:any[])=>navigations.push(args),useParams:()=>({page:String(page)})};
     if(name==='lucide-react')return {ArrowRight:'arrow'};
     if(name==='../store/diagnosticStore')return {useDiagnosticStore:()=>state};
+    if(name==='../components/SentenceText')return {Paragraph:'p',SentenceText:'span'};
     throw new Error('Unexpected component dependency: '+name);
   }});
   return {tree:module.exports.default() as Element,state,writes,navigations};

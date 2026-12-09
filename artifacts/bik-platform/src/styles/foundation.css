@@ -102,11 +102,25 @@
   unicode-range: U+0020-007E, U+00A0, U+00B0, U+00D7, U+00F7, U+2000-200B, U+2010-205E;
 }
 
+:root {
+  --font-fallback-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  --font-heading: 'فلسطين', Alexandria, var(--font-fallback-arabic);
+  --font-subheading: 'عام الجمل/عام الإبل', Alexandria, var(--font-fallback-arabic);
+  --font-body: 'روشن', var(--font-fallback-arabic);
+  --font-button: 'البُردَة', var(--font-fallback-arabic);
+  --font-latin: 'BIK Owner Serif', 'Source Serif 4', Georgia, serif;
+}
+
+h1.font-display { font-family: var(--font-heading); }
+
 @layer base {
   :root { color-scheme: light; }
   html { background: var(--bg); }
   body { background: var(--bg); color: var(--text); line-height: 1.75; font-size: 1rem; }
-  h1, h2, h3 { text-wrap: balance; font-family: var(--font-display); }
+  h1, h2, h3 { text-wrap: balance; }
+  h1 { font-family: var(--font-heading); }
+  h2, h3 { font-family: var(--font-subheading); }
+  button, .r1-button, .r1-home-action { font-family: var(--font-button); }
   h1 { font-size: 26px; line-height: 1.32; }
   h2 { font-size: 22px; }
   :lang(ar) { letter-spacing: normal; }
@@ -128,7 +142,7 @@
   :where(input, textarea, select)[aria-invalid="true"] { border: 2px solid var(--st-critical); }
   :where(input,textarea)::placeholder { color: var(--text-3); opacity: 1; }
   summary { align-content: center; }
-  [lang="en"] { font-family: 'Source Serif 4', Georgia, serif; }
+  [lang="en"] { font-family: var(--font-latin); }
   @media (min-width: 768px) {
     body { font-size: 1.0625rem; }
     h1 { font-size: 34px; }

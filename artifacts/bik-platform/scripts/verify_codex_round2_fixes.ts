@@ -26,7 +26,7 @@ import { handleChat } from '../server/chatHandler.ts';
 // ---- م1: every intake section carries the لماذا نسأل heading ----
 {
   const src = fs.readFileSync('src/pages/CompanyIntake.tsx', 'utf8');
-  const heading = '<p className="text-xs font-bold text-[var(--text-2)]">';
+  const heading = '<Paragraph className="text-xs font-bold text-[var(--text-2)]">';
   const headings = src.split(heading).length - 1;
   assert.equal(headings, 5, 'exactly 5 لماذا نسأل headings, one per section');
   const descriptions = [
@@ -36,13 +36,13 @@ import { handleChat } from '../server/chatHandler.ts';
     ['market', 'السوق الذي تتنافس فيه يحدد'],
   ] as const;
   const identity = src.indexOf('بيانات هذا القسم تصف لمن نتحدث');
-  assert.ok(identity > 0 && src.slice(identity - 400, identity).includes(heading + 'لماذا نسأل</p>'));
+  assert.ok(identity > 0 && src.slice(identity - 400, identity).includes(heading + 'لماذا نسأل</Paragraph>'));
   const copy = intakeCopy('fusha');
   for (const [section, desc] of descriptions) {
     assert.equal(copy.text(`${section}.whyHeading`), 'لماذا نسأل');
     assert.ok(copy.text(`${section}.why`).startsWith(desc), section);
     const idx = src.indexOf(`{copy.text('${section}.why')}`);
-    assert.ok(idx > 0 && src.slice(idx - 400, idx).includes(`${heading}{copy.text('${section}.whyHeading')}</p>`), section);
+    assert.ok(idx > 0 && src.slice(idx - 400, idx).includes(`${heading}{copy.text('${section}.whyHeading')}</Paragraph>`), section);
   }
 }
 

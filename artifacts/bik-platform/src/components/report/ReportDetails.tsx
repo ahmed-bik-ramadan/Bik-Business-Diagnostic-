@@ -1,3 +1,4 @@
+import { Paragraph } from '../SentenceText';
 import React from 'react';
 import { ScoreRing, type RingTone } from '../design/ScoreRing';
 import { GlassIcon } from '../design/GlassIcon';
@@ -97,9 +98,9 @@ export function ReportDetails({ clientReport, report, axisScores, axisDetails }:
 
   return <div className="space-y-5">
     <section data-testid="results-six-axes" className="rounded-[12px] bg-[var(--raised)] p-4 md:p-7">
-      <p className="text-xs font-bold text-[var(--text-2)]">محاور التشخيص</p>
+      <Paragraph className="text-xs font-bold text-[var(--text-2)]">محاور التشخيص</Paragraph>
       <h2 className="mt-1 font-display text-xl font-bold">المحاور الستة وأهلية البيانات</h2>
-      <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">المحور الذي لا يملك إجابات كافية يظهر كفجوة، لا كدرجة مؤكدة.</p>
+      <Paragraph className="mt-2 text-sm leading-7 text-[var(--text-2)]">المحور الذي لا يملك إجابات كافية يظهر كفجوة، لا كدرجة مؤكدة.</Paragraph>
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {axes.map(name => {
           const detail = axisDetails?.[name];
@@ -114,21 +115,21 @@ export function ReportDetails({ clientReport, report, axisScores, axisDetails }:
           return <article key={name} className="r1-axis min-w-0 py-3">
             <h3 className="text-sm font-bold md:text-base">{name}</h3>
             <ScoreRing tone={tone} value={value} label={label} />
-            <p className="flex items-center gap-2 text-sm font-semibold"><GlassIcon symbol={tone} />
+            <Paragraph className="flex items-center gap-2 text-sm font-semibold"><GlassIcon symbol={tone} />
               {eligible ? status : 'بيانات غير كافية'}
-            </p>
+            </Paragraph>
             {eligible ? <dl className="mt-2 grid gap-1 text-sm text-[var(--text-2)]">
               <div><dt className="inline">تغطية </dt><dd className="inline"><bdi dir="ltr">{detail!.coverage}%</bdi></dd></div>
               <div><dt className="inline">ثقة </dt><dd className="inline">{detail!.confidence}</dd></div>
-            </dl> : <p className="mt-2 text-sm text-[var(--text-2)]">لا تعرض BIK درجة لهذا المحور دون مدخلات كافية.</p>}
-            {detail?.dataGaps?.length ? <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">المطلوب: {detail.dataGaps.join('، ')}</p> : null}
+            </dl> : <Paragraph className="mt-2 text-sm text-[var(--text-2)]">لا تعرض BIK درجة لهذا المحور دون مدخلات كافية.</Paragraph>}
+            {detail?.dataGaps?.length ? <Paragraph className="mt-2 text-sm leading-6 text-[var(--text-2)]">المطلوب: {detail.dataGaps.join('، ')}</Paragraph> : null}
           </article>;
         })}
       </div>
     </section>
 
     <section data-testid="results-swot" className="rounded-[12px] bg-[var(--raised)] p-4 md:p-7">
-      <p className="text-xs font-bold text-[var(--text-2)]">تحليل SWOT المدعوم بالأدلة</p>
+      <Paragraph className="text-xs font-bold text-[var(--text-2)]">تحليل SWOT المدعوم بالأدلة</Paragraph>
       <h2 className="mt-1 font-display text-xl font-bold">الأربع خانات</h2>
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {quadrants.map(({ key, title }) => {
@@ -137,29 +138,29 @@ export function ReportDetails({ clientReport, report, axisScores, axisDetails }:
             <h3 className="font-bold">{title} <span className="text-xs font-normal">({items.length})</span></h3>
             {items.length ? <ul className="mt-3 space-y-3">
               {items.map((item, index) => <li key={`${item.text}-${index}`} className="text-sm leading-7">
-                <p>{swotDisplayText(item.text)}</p>
-                <p className="mt-1 text-xs text-[var(--text-2)]">{item.classification === 'OBSERVED' ? 'ملاحظة من إجابة' : item.classification === 'CALCULATED' ? 'محسوب' : item.classification === 'DERIVED' ? 'استنتاج مشتق' : 'سياق قطاعي'}{item.evidence_label ? ` · ${scrubInternalIds(item.evidence_label)}` : ''}</p>
+                <Paragraph>{swotDisplayText(item.text)}</Paragraph>
+                <Paragraph className="mt-1 text-xs text-[var(--text-2)]">{item.classification === 'OBSERVED' ? 'ملاحظة من إجابة' : item.classification === 'CALCULATED' ? 'محسوب' : item.classification === 'DERIVED' ? 'استنتاج مشتق' : 'سياق قطاعي'}{item.evidence_label ? ` · ${scrubInternalIds(item.evidence_label)}` : ''}</Paragraph>
               </li>)}
-            </ul> : <p className="mt-3 text-sm text-[var(--text-2)]">لا توجد إشارة كافية في هذا الجانب.</p>}
+            </ul> : <Paragraph className="mt-3 text-sm text-[var(--text-2)]">لا توجد إشارة كافية في هذا الجانب.</Paragraph>}
           </article>;
         })}
       </div>
     </section>
 
     <section data-testid="results-issue-board" className="rounded-[12px] bg-[var(--raised)] p-4 md:p-7">
-      <p className="text-xs font-bold text-[var(--text-2)]">لوحة الإشارات والفجوات</p>
+      <Paragraph className="text-xs font-bold text-[var(--text-2)]">لوحة الإشارات والفجوات</Paragraph>
       <h2 className="mt-1 font-display text-xl font-bold">كل ما يستحق المراجعة</h2>
-      <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">نعرض العناصر التي أنتجها محرك التشخيص دون الاقتصار على أعلى نقطة أو إخفاء البيانات الناقصة.</p>
+      <Paragraph className="mt-2 text-sm leading-7 text-[var(--text-2)]">نعرض العناصر التي أنتجها محرك التشخيص دون الاقتصار على أعلى نقطة أو إخفاء البيانات الناقصة.</Paragraph>
       {issues.length ? <div className="mt-5 space-y-3">
         {issues.map((issue, index) => <article key={`${issue.title}-${index}`} className="rounded-lg bg-[var(--sunk)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-bold">{issue.title || 'عنصر يحتاج مراجعة'}</h3>
             <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">{issue.tone && <GlassIcon symbol={issue.tone} />}{issue.status}</span>
           </div>
-          <p className="mt-2 text-sm leading-7 text-[var(--text-2)]">{issue.detail || 'لا تتوافر تفاصيل إضافية في هذه الجلسة.'}</p>
-          {issue.evidence && <p className="mt-2 text-xs leading-6 text-[var(--text-2)]">الأساس أو المعلومة الناقصة: {issue.evidence}</p>}
+          <Paragraph className="mt-2 text-sm leading-7 text-[var(--text-2)]">{issue.detail || 'لا تتوافر تفاصيل إضافية في هذه الجلسة.'}</Paragraph>
+          {issue.evidence && <Paragraph className="mt-2 text-xs leading-6 text-[var(--text-2)]">الأساس أو المعلومة الناقصة: {issue.evidence}</Paragraph>}
         </article>)}
-      </div> : <p className="mt-4 rounded-lg bg-white p-4 text-sm leading-7 text-[var(--text-2)]">لم تنتج الإجابات عناصر إضافية قابلة للتصنيف؛ راجع المحاور وفجوات البيانات أعلاه.</p>}
+      </div> : <Paragraph className="mt-4 rounded-lg bg-white p-4 text-sm leading-7 text-[var(--text-2)]">لم تنتج الإجابات عناصر إضافية قابلة للتصنيف؛ راجع المحاور وفجوات البيانات أعلاه.</Paragraph>}
     </section>
   </div>;
 }
