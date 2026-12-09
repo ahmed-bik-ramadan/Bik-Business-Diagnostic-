@@ -174,10 +174,12 @@ export function questionnaireFinished(input: ReviewInput): boolean {
     // The explicit unknown answer is valid completion, even though it cannot feed the prose.
     if (input.universalAnswers?.u30 !== 'unknown') return false;
   }
-  const last = input.questionHistory?.at(-1);
-  if (!last || last.questionId !== 'u30' || !['answered', 'skipped'].includes(last.status || '')) return false;
+  // Quick mode can ask follow-up questions after the reflection while the evidence is incomplete.
+  const reflection = input.questionHistory?.find(entry => entry.questionId === 'u30');
+  if (reflection?.status !== 'answered' && reflection?.status !== 'skipped') return false;
   return getNextAdaptiveQuestion({ sectorL1: input.sectorL1, sectorL2: input.sectorL2,
-    diagnosticDepth: input.diagnosticDepth, answers: { ...input.universalAnswers, ...input.sectorAnswers } }).isComplete;
+    diagnosticDepth: input.diagnosticDepth, answers: { ...input.universalAnswers, ...input.sectorAnswers },
+    automaticCurrency: true }).isComplete;
 }
 
 export function reviewEntryRedirect(input: ReviewInput, requestedPage: ReviewPageNumber): string | null {

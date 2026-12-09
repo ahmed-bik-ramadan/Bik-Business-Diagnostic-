@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { buildReviewPages, isReviewGap, questionnaireFinished, processingReviewRedirect, reviewEntryRedirect, reviewNextRoute, reviewHistoryRoutes } from '../src/services/reviewContent';
+import { buildReviewPages, isReviewGap, questionnaireFinished, processingReviewRedirect, reviewEntryRedirect, reviewNextRoute, reviewHistoryRoutes, type ReviewInput } from '../src/services/reviewContent';
 import { buildReviewedSections, confirmReview, emptyReviewState, firstPendingReview, redactReviewContacts, reviewedSectionText, sanitizeReviewState } from '../src/services/reviewState';
 import { sanitizeDiagnosticPersisted } from '../src/services/persistedStateSanitizer';
 import { generateDiagnosticReport } from '../src/services/diagnose';
@@ -95,6 +95,36 @@ assert.equal(reviewEntryRedirect({ sectorL1: 'retail' }, 2), '/company-intake');
 assert.equal(reviewEntryRedirect({ ...sessions[0], universalAnswers: {} }, 2), '/questionnaire');
 assert.equal(reviewEntryRedirect(sessions[0], 3), '/review/1');
 check(true, 'direct entry and incomplete questionnaires are redirected to the correct earlier step');
+
+// Browser seed 14 completes after two healthcare follow-ups after the reflection.
+const followUpSession: ReviewInput = {
+  sectorL1: 'healthcare',
+  sectorL2: 'عيادة أسنان',
+  diagnosticDepth: 'quick',
+  intakeAnswers: { country: 'السعودية' },
+  review: { ...emptyReviewState(), questionnaireComplete: true },
+  universalAnswers: {
+    u35: 'SAR', u01: 'always', u04: 'expected', u08: 'sometimes', u12: 'week',
+    u18: 'most', u26: 'technology', u15: 'unknown', u02: 'gt_month', u03: 'yes_worried',
+    u13: 'recent_unknown', u28: 'no', u22: 'no', u05: 'slower', u06: 8.9,
+    u07: 'marketing', u10: '20_40', u21: 'يُراجع الاختبار تنظيم العمل. ويستعمل أرقاماً اصطناعية.',
+    u24: 'weak', u20: 'small_yes', u09: 65, u25: 'percentage', u30: 'unknown',
+  },
+  sectorAnswers: {
+    h01: 70, h02: 'google', d_dent_01: 'medium', d_dent_02: 'no',
+    d_dent_03: 'pain', h03: 'manual', h05: '30_60', h12: 'partial', h04: 'high_low',
+  },
+  questionHistory: ['u01', 'u04', 'u08', 'u12', 'u18', 'u26', 'u15', 'u02', 'u03',
+    'u13', 'u28', 'u22', 'u05', 'u06', 'u07', 'u10', 'u21', 'u24', 'u20', 'u09',
+    'u25', 'h01', 'h02', 'd_dent_01', 'd_dent_02', 'd_dent_03', 'h03', 'h05',
+    'u30', 'h12', 'h04'].map(questionId => ({ questionId, status: 'answered' })),
+};
+assert.equal(reviewEntryRedirect(followUpSession, 1), null);
+const { h04: _lastAnswer, ...incompleteSectorAnswers } = followUpSession.sectorAnswers!;
+assert.equal(reviewEntryRedirect({ ...followUpSession, sectorAnswers: incompleteSectorAnswers }, 1), '/questionnaire');
+assert.equal(reviewEntryRedirect({ ...followUpSession,
+  questionHistory: followUpSession.questionHistory!.filter(entry => entry.questionId !== 'u30') }, 1), '/questionnaire');
+check(true, 'review accepts a completed quick journey with follow-ups after u30, without accepting an incomplete or missing reflection');
 
 const originalFetch = globalThis.fetch;
 globalThis.fetch = (async () => { throw new Error('Review generation attempted network access'); }) as typeof fetch;
